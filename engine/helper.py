@@ -3,6 +3,8 @@ import re
 import time
 import markdown2
 from bs4 import BeautifulSoup
+import subprocess
+import sys
 
 def extract_yt_term(command):
     # Define a regular expression pattern to capture the song name
@@ -29,20 +31,26 @@ def remove_words(input_string, words_to_remove):
 
 # key events like receive call, stop call, go back
 def keyEvent(key_code):
-    command =  f'adb shell input keyevent {key_code}'
-    os.system(command)
+    try:
+        subprocess.run(["adb", "shell", "input", "keyevent", str(key_code)])
+    except FileNotFoundError:
+        print("adb command not found", file=sys.stderr)
     time.sleep(1)
 
 # Tap event used to tap anywhere on screen
 def tapEvents(x, y):
-    command =  f'adb shell input tap {x} {y}'
-    os.system(command)
+    try:
+        subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)])
+    except FileNotFoundError:
+        print("adb command not found", file=sys.stderr)
     time.sleep(1)
 
 # Input Event is used to insert text in mobile
 def adbInput(message):
-    command =  f'adb shell input text "{message}"'
-    os.system(command)
+    try:
+        subprocess.run(["adb", "shell", "input", "text", message])
+    except FileNotFoundError:
+        print("adb command not found", file=sys.stderr)
     time.sleep(1)
 
 # to go complete back
