@@ -1,7 +1,6 @@
 import pyttsx3
 import speech_recognition as sr
 import eel
-import time
 def speak(text):
     text = str(text)
     engine = pyttsx3.init('sapi5')
@@ -32,7 +31,6 @@ def takecommand():
         query = r.recognize_google(audio, language='en-in')
         print(f"user said: {query}")
         eel.DisplayMessage(query)
-        time.sleep(2)
        
     except Exception as e:
         return ""
