@@ -41,7 +41,7 @@ def playAssistantSound():
 def openCommand(query):
     query = query.replace(ASSISTANT_NAME, "")
     query = query.replace("open", "")
-    query.lower()
+    query = query.lower()
 
     app_name = query.strip()
 
@@ -56,11 +56,11 @@ def openCommand(query):
                 speak("Opening "+query)
                 os.startfile(results[0][0])
 
-            elif len(results) == 0: 
+            elif len(results) == 0:
                 cursor.execute(
                 'SELECT url FROM web_command WHERE name IN (?)', (app_name,))
                 results = cursor.fetchall()
-                
+
                 if len(results) != 0:
                     speak("Opening "+query)
                     webbrowser.open(results[0][0])
@@ -68,11 +68,18 @@ def openCommand(query):
                 else:
                     speak("Opening "+query)
                     try:
-                        os.system('start '+query)
-                    except:
+                        os.startfile(app_name)
+                    except FileNotFoundError:
                         speak("not found")
-        except:
+                    except Exception as e:
+                        speak("some thing went wrong")
+                        print(f"Error opening {app_name}: {e}")
+        except (sqlite3.Error, OSError) as e:
             speak("some thing went wrong")
+            print(f"Error in openCommand: {e}")
+        except Exception as e:
+            speak("some thing went wrong")
+            print(f"Unexpected error in openCommand: {e}")
 
        
 
