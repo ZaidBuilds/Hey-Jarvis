@@ -1,33 +1,37 @@
- 
-
 import multiprocessing
-import subprocess
+import os
+import sys
 
 # To run Jarvis
 def startJarvis():
         # Code for process 1
-        print("Process 1 is running.")
+        print("Process 1 (UI) is running.")
         from main import start
         start()
 
 # To run hotword
 def listenHotword():
         # Code for process 2
-        print("Process 2 is running.")
+        print("Process 2 (Hotword) is running.")
         from engine.features import hotword
         hotword()
 
-
-    # Start both processes
 if __name__ == '__main__':
+        # On Windows, freeze_support is needed for multiprocessing with executables (e.g. PyInstaller)
+        multiprocessing.freeze_support()
+
         p1 = multiprocessing.Process(target=startJarvis)
         p2 = multiprocessing.Process(target=listenHotword)
         p1.start()
         p2.start()
-        p1.join()
 
-        if p2.is_alive():
-            p2.terminate()
-            p2.join()
+        try:
+            p1.join()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            if p2.is_alive():
+                p2.terminate()
+                p2.join()
 
-        print("system stop")
+            print("Jarvis system stopped.")

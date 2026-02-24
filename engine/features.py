@@ -1,85 +1,90 @@
 import json
 import os
-from urllib.parse import quote
 import re
-import sqlite3
-import struct
-import subprocess
 import time
 import webbrowser
+import struct
+import subprocess
+from urllib.parse import quote
+import sqlite3
+
 from playsound import playsound
 import eel
-try:
-    import pyaudio
-except ImportError:
-    pyaudio = None
+import pyaudio
 import pyautogui
-from engine.command import speak
-from engine.config import ASSISTANT_NAME, LLM_KEY
-# Playing assiatnt sound function
 import pywhatkit as kit
+
 try:
     import pvporcupine
 except ImportError:
     pvporcupine = None
 
-from engine.helper import extract_yt_term, markdown_to_text, remove_words
 try:
     from hugchat import hugchat
 except ImportError:
     hugchat = None
 
-con = sqlite3.connect("jarvis.db")
-cursor = con.cursor()
+import google.generativeai as genai
+
+from engine.command import speak
+from engine.config import ASSISTANT_NAME, LLM_KEY
+from engine.helper import extract_yt_term, markdown_to_text, remove_words
+from engine.db import db
+from engine.android import android
 
 @eel.expose
 def playAssistantSound():
-    music_dir = "www\\assets\\audio\\start_sound.mp3"
-    playsound(music_dir)
+    music_dir = os.path.join("www", "assets", "audio", "start_sound.mp3")
+    try:
+        playsound(music_dir)
+    except Exception as e:
+        print(f"Error playing sound: {e}")
 
     
 def openCommand(query):
     query = query.replace(ASSISTANT_NAME, "")
     query = query.replace("open", "")
-    query.lower()
+    query = query.lower().strip()
 
-    app_name = query.strip()
-
-    if app_name != "":
-
+    if query != "":
         try:
-            cursor.execute(
-                'SELECT path FROM sys_command WHERE name IN (?)', (app_name,))
-            results = cursor.fetchall()
+            # Check sys_command
+            results = db.execute_query('SELECT path FROM sys_command WHERE name = ?', (query,), fetch_all=True)
 
-            if len(results) != 0:
-                speak("Opening "+query)
-                os.startfile(results[0][0])
-
-            elif len(results) == 0: 
-                cursor.execute(
-                'SELECT url FROM web_command WHERE name IN (?)', (app_name,))
-                results = cursor.fetchall()
-                
-                if len(results) != 0:
-                    speak("Opening "+query)
-                    webbrowser.open(results[0][0])
-
+            if results:
+                speak("Opening " + query)
+                path = results[0][0]
+                if os.name == 'nt':
+                    os.startfile(path)
                 else:
-                    speak("Opening "+query)
-                    try:
-                        os.system('start '+query)
-                    except:
-                        speak("not found")
-        except:
+                    # Linux/Mac fallback
+                    subprocess.Popen(['xdg-open', path])
+                return
+
+            # Check web_command
+            results = db.execute_query('SELECT url FROM web_command WHERE name = ?', (query,), fetch_all=True)
+
+            if results:
+                speak("Opening " + query)
+                webbrowser.open(results[0][0])
+                return
+
+            # Fallback
+            speak("Opening " + query)
+            try:
+                if os.name == 'nt':
+                    os.system('start ' + query)
+                else:
+                    webbrowser.open(query)
+            except:
+                speak("not found")
+        except Exception as e:
             speak("some thing went wrong")
+            print(e)
 
        
 
 def PlayYoutube(query):
-    if kit is None:
-        speak("pywhatkit not available")
-        return
     search_term = extract_yt_term(query)
     speak("Playing "+search_term+" on YouTube")
     kit.playonyt(search_term)
@@ -93,7 +98,6 @@ def hotword():
     paud=None
     audio_stream=None
     try:
-       
         # pre trained keywords    
         porcupine=pvporcupine.create(keywords=["jarvis","alexa"]) 
         paud=pyaudio.PyAudio()
@@ -101,7 +105,7 @@ def hotword():
         
         # loop for streaming
         while True:
-            keyword=audio_stream.read(porcupine.frame_length)
+            keyword=audio_stream.read(porcupine.frame_length, exception_on_overflow=False)
             keyword=struct.unpack_from("h"*porcupine.frame_length,keyword)
 
             # processing keyword comes from mic 
@@ -112,13 +116,19 @@ def hotword():
                 print("hotword detected")
 
                 # pressing shorcut key win+j
-                import pyautogui as autogui
-                autogui.keyDown("win")
-                autogui.press("j")
-                time.sleep(2)
-                autogui.keyUp("win")
+                if os.name == 'nt':
+                    pyautogui.keyDown("win")
+                    pyautogui.press("j")
+                    time.sleep(2)
+                    pyautogui.keyUp("win")
+                else:
+                    # Linux alternative? Maybe just trigger logic directly?
+                    # For now, we print.
+                    print("Hotword detected on Linux - no shortcut configured")
                 
-    except:
+    except Exception as e:
+        print(f"Hotword error: {e}")
+    finally:
         if porcupine is not None:
             porcupine.delete()
         if audio_stream is not None:
@@ -132,26 +142,29 @@ def hotword():
 def findContact(query):
     
     words_to_remove = [ASSISTANT_NAME, 'make', 'a', 'to', 'phone', 'call', 'send', 'message', 'wahtsapp', 'video']
-    query = remove_words(query, words_to_remove)
+    query = remove_words(query, words_to_remove).strip().lower()
 
     try:
-        query = query.strip().lower()
-        cursor.execute("SELECT mobile_no FROM contacts WHERE LOWER(name) LIKE ? OR LOWER(name) LIKE ?", ('%' + query + '%', query + '%'))
-        results = cursor.fetchall()
-        print(results[0][0])
-        mobile_number_str = str(results[0][0])
+        results = db.execute_query("SELECT mobile_no FROM contacts WHERE LOWER(name) LIKE ? OR LOWER(name) LIKE ?", ('%' + query + '%', query + '%'), fetch_all=True)
 
-        if not mobile_number_str.startswith('+91'):
-            mobile_number_str = '+91' + mobile_number_str
+        if results:
+            print(results[0][0])
+            mobile_number_str = str(results[0][0])
 
-        return mobile_number_str, query
-    except:
+            if not mobile_number_str.startswith('+91'):
+                mobile_number_str = '+91' + mobile_number_str
+
+            return mobile_number_str, query
+        else:
+            speak('not exist in contacts')
+            return 0, 0
+    except Exception as e:
+        print(e)
         speak('not exist in contacts')
         return 0, 0
     
 def whatsApp(mobile_no, message, flag, name):
     
-
     if flag == 'message':
         target_tab = 12
         jarvis_message = "message send successfully to "+name
@@ -174,12 +187,17 @@ def whatsApp(mobile_no, message, flag, name):
     whatsapp_url = f"whatsapp://send?phone={mobile_no}&text={encoded_message}"
 
     # Construct the full command
-    full_command = f'start "" "{whatsapp_url}"'
+    # This expects WhatsApp Desktop to be installed and registered to whatsapp:// protocol
 
-    # Open WhatsApp with the constructed URL using cmd.exe
-    subprocess.run(full_command, shell=True)
-    time.sleep(5)
-    subprocess.run(full_command, shell=True)
+    if os.name == 'nt':
+        full_command = f'start "" "{whatsapp_url}"'
+        subprocess.run(full_command, shell=True)
+        time.sleep(5)
+        subprocess.run(full_command, shell=True)
+    else:
+        # Linux
+        subprocess.Popen(['xdg-open', whatsapp_url])
+        time.sleep(5)
     
     pyautogui.hotkey('ctrl', 'f')
 
@@ -191,50 +209,43 @@ def whatsApp(mobile_no, message, flag, name):
 
 # chat bot 
 def chatBot(query):
+    if hugchat is None:
+        speak("Hugchat not installed")
+        return ""
     user_input = query.lower()
-    chatbot = hugchat.ChatBot(cookie_path=r"engine\cookies.json")
-    id = chatbot.new_conversation()
-    chatbot.change_conversation(id)
-    response =  chatbot.chat(user_input)
-    print(response)
-    speak(response)
-    return response
+    cookie_path = os.path.join("engine", "cookies.json")
+    try:
+        chatbot = hugchat.ChatBot(cookie_path=cookie_path)
+        id = chatbot.new_conversation()
+        chatbot.change_conversation(id)
+        response =  chatbot.chat(user_input)
+        print(response)
+        speak(response)
+        return response
+    except Exception as e:
+        print(f"Chatbot error: {e}")
+        return ""
 
 # android automation
 
 def makeCall(name, mobileNo):
-    mobileNo =mobileNo.replace(" ", "")
+    mobileNo = mobileNo.replace(" ", "")
     speak("Calling "+name)
-    command = 'adb shell am start -a android.intent.action.CALL -d tel:'+mobileNo
-    os.system(command)
+    command = f'am start -a android.intent.action.CALL -d tel:{mobileNo}'
+    android.shell(command)
 
 
 # to send message
 def sendMessage(message, mobileNo, name):
-    from engine.helper import replace_spaces_with_percent_s, goback, keyEvent, tapEvents, adbInput
-    message = replace_spaces_with_percent_s(message)
-    mobileNo = replace_spaces_with_percent_s(mobileNo)
     speak("sending message")
-    goback(4)
-    time.sleep(1)
-    keyEvent(3)
-    # open sms app
-    tapEvents(136, 2220)
-    #start chat
-    tapEvents(819, 2192)
-    # search mobile no
-    adbInput(mobileNo)
-    #tap on name
-    tapEvents(601, 574)
-    # tap on input
-    tapEvents(390, 2270)
-    #message
-    adbInput(message)
-    #send
-    tapEvents(957, 1397)
-    speak("message send successfully to "+name)
+    # Using Intent to open SMS app with body
+    command = f'am start -a android.intent.action.SENDTO -d sms:{mobileNo} --es sms_body "{message}"'
+    android.shell(command)
+    # Optional: try to press send if we can guess the keycode or coordinate, but intent is safer.
+    # Previous code used strict coordinates. We can assume ENTER might work if the cursor is in the text box.
+    # android.keyevent(66) # ENTER
+    speak("message opened for "+name)
 
-import google.generativeai as genai
 def geminai(query):
     try:
         query = query.replace(ASSISTANT_NAME, "")
@@ -254,8 +265,6 @@ def geminai(query):
 
 # Settings Modal 
 
-
-
 # Assistant name
 @eel.expose
 def assistantName():
@@ -266,102 +275,116 @@ def assistantName():
 @eel.expose
 def personalInfo():
     try:
-        cursor.execute("SELECT * FROM info")
-        results = cursor.fetchall()
-        jsonArr = json.dumps(results[0])
-        eel.getData(jsonArr)
-        return 1    
-    except:
-        print("no data")
+        results = db.execute_query("SELECT * FROM info", fetch_one=True)
+        if results:
+            # We need to convert tuple to dict or handle as is?
+            # JS expects JSON. The previous code did json.dumps(results[0]).
+            # But results is a tuple. We need column names.
+            # SQLite cursor doesn't return dict by default.
+            # We can construct a dict.
+            cols = ["name", "designation", "mobileno", "email", "city"]
+            data = dict(zip(cols, results))
+            jsonArr = json.dumps(data)
+            eel.getData(jsonArr)
+            return 1
+        else:
+             print("no data")
+             return 0
+    except Exception as e:
+        print(f"Error fetching personal info: {e}")
 
 
 @eel.expose
 def updatePersonalInfo(name, designation, mobileno, email, city):
-    cursor.execute("SELECT COUNT(*) FROM info")
-    count = cursor.fetchone()[0]
+    try:
+        count_result = db.execute_query("SELECT COUNT(*) FROM info", fetch_one=True)
+        count = count_result[0] if count_result else 0
 
-    if count > 0:
-        # Update existing record
-        cursor.execute(
-            '''UPDATE info 
-               SET name=?, designation=?, mobileno=?, email=?, city=?''',
-            (name, designation, mobileno, email, city)
-        )
-    else:
-        # Insert new record if no data exists
-        cursor.execute(
-            '''INSERT INTO info (name, designation, mobileno, email, city) 
-               VALUES (?, ?, ?, ?, ?)''',
-            (name, designation, mobileno, email, city)
-        )
+        if count > 0:
+            # Update existing record
+            db.execute_query(
+                '''UPDATE info
+                   SET name=?, designation=?, mobileno=?, email=?, city=?''',
+                (name, designation, mobileno, email, city)
+            )
+        else:
+            # Insert new record if no data exists
+            db.execute_query(
+                '''INSERT INTO info (name, designation, mobileno, email, city)
+                   VALUES (?, ?, ?, ?, ?)''',
+                (name, designation, mobileno, email, city)
+            )
 
-    con.commit()
-    personalInfo()
-    return 1
-
+        personalInfo()
+        return 1
+    except Exception as e:
+        print(f"Error updating personal info: {e}")
+        return 0
 
 
 @eel.expose
 def displaySysCommand():
-    cursor.execute("SELECT * FROM sys_command")
-    results = cursor.fetchall()
-    jsonArr = json.dumps(results)
-    eel.displaySysCommand(jsonArr)
-    return 1
+    try:
+        results = db.execute_query("SELECT * FROM sys_command", fetch_all=True)
+        # Convert list of tuples to list of dicts or list of lists
+        # Previous code: json.dumps(results) which is list of lists
+        jsonArr = json.dumps(results)
+        eel.displaySysCommand(jsonArr)
+        return 1
+    except Exception as e:
+        print(f"Error displaying sys commands: {e}")
 
 
 @eel.expose
 def deleteSysCommand(id):
-    cursor.execute("DELETE FROM sys_command WHERE id = ?", (id,))
-    con.commit()
+    db.execute_query("DELETE FROM sys_command WHERE id = ?", (id,))
 
 
 @eel.expose
 def addSysCommand(key, value):
-    cursor.execute(
-        '''INSERT INTO sys_command VALUES (?, ?, ?)''', (None,key, value))
-    con.commit()
+    db.execute_query(
+        '''INSERT INTO sys_command (name, path) VALUES (?, ?)''', (key, value))
 
 
 @eel.expose
 def displayWebCommand():
-    cursor.execute("SELECT * FROM web_command")
-    results = cursor.fetchall()
-    jsonArr = json.dumps(results)
-    eel.displayWebCommand(jsonArr)
-    return 1
+    try:
+        results = db.execute_query("SELECT * FROM web_command", fetch_all=True)
+        jsonArr = json.dumps(results)
+        eel.displayWebCommand(jsonArr)
+        return 1
+    except Exception as e:
+        print(f"Error displaying web commands: {e}")
 
 
 @eel.expose
 def addWebCommand(key, value):
-    cursor.execute(
-        '''INSERT INTO web_command VALUES (?, ?, ?)''', (None, key, value))
-    con.commit()
+    db.execute_query(
+        '''INSERT INTO web_command (name, url) VALUES (?, ?)''', (key, value))
 
 
 @eel.expose
 def deleteWebCommand(id):
-    cursor.execute("DELETE FROM web_command WHERE Id = ?", (id,))
-    con.commit()
+    db.execute_query("DELETE FROM web_command WHERE Id = ?", (id,))
 
 
 @eel.expose
 def displayPhoneBookCommand():
-    cursor.execute("SELECT * FROM contacts")
-    results = cursor.fetchall()
-    jsonArr = json.dumps(results)
-    eel.displayPhoneBookCommand(jsonArr)
-    return 1
+    try:
+        results = db.execute_query("SELECT * FROM contacts", fetch_all=True)
+        jsonArr = json.dumps(results)
+        eel.displayPhoneBookCommand(jsonArr)
+        return 1
+    except Exception as e:
+        print(f"Error displaying phone book: {e}")
 
 
 @eel.expose
 def deletePhoneBookCommand(id):
-    cursor.execute("DELETE FROM contacts WHERE Id = ?", (id,))
-    con.commit()
+    db.execute_query("DELETE FROM contacts WHERE Id = ?", (id,))
 
 
 @eel.expose
 def InsertContacts(Name, MobileNo, Email, City):
-    cursor.execute(
-        '''INSERT INTO contacts VALUES (?, ?, ?, ?, ?)''', (None,Name, MobileNo, Email, City))
-    con.commit()
+    db.execute_query(
+        '''INSERT INTO contacts (name, mobile_no, email, address) VALUES (?, ?, ?, ?)''', (Name, MobileNo, Email, City))

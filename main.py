@@ -1,20 +1,39 @@
 import os
 import eel
-
-from engine.features import *
-from engine.command import *
+import time
+from engine.features import playAssistantSound
+from engine.command import speak
 from engine.auth import recoganize
+from engine.db import db
+from engine.android import android
+
 def start():
+    # Initialize Database
+    print("Initializing Database...")
+    db.initialize()
     
+    # Connect to Android (Optional, best effort)
+    print("Connecting to Android...")
+    try:
+        if android.connect():
+             print("Android connected")
+        else:
+             print("Android connection failed (check USB/TCPIP setup)")
+    except Exception as e:
+        print(f"Android connection error: {e}")
+
     eel.init("www")
 
     playAssistantSound()
+
     @eel.expose
     def init():
-        subprocess.call([r'device.bat'])
         eel.hideLoader()
         speak("Ready for Face Authentication")
+
+        # Authenticate
         flag = recoganize.AuthenticateFace()
+
         if flag == 1:
             eel.hideFaceAuth()
             speak("Face Authentication Successful")
@@ -24,6 +43,19 @@ def start():
             playAssistantSound()
         else:
             speak("Face Authentication Fail")
-    os.system('start msedge.exe --app="http://localhost:8000/index.html"')
 
-    eel.start('index.html', mode=None, host='localhost', block=True)
+    # Start Eel
+    # Using mode='default' to use the system default browser.
+    # mode='chrome' or 'edge' will try to launch those specifically in app mode.
+    try:
+        eel.start('index.html', mode='default', host='localhost', block=True)
+    except Exception as e:
+        print(f"Eel start error: {e}")
+        # Fallback
+        try:
+             eel.start('index.html', mode=None, host='localhost', block=True)
+        except Exception as e2:
+             print(f"Eel fallback error: {e2}")
+
+if __name__ == "__main__":
+    start()
