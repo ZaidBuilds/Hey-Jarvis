@@ -1,18 +1,8 @@
-import pyttsx3
 import speech_recognition as sr
 import eel
 import time
-def speak(text):
-    text = str(text)
-    engine = pyttsx3.init('sapi5')
-    voices = engine.getProperty('voices') 
-    engine.setProperty('voice', voices[0].id)
-    engine.setProperty('rate', 174)
-    eel.DisplayMessage(text)
-    engine.say(text)
-    eel.receiverText(text)
-    engine.runAndWait()
-
+from engine.speech import speak
+from engine.features import openCommand, PlayYoutube, findContact, whatsApp, makeCall, sendMessage, geminai
 
 def takecommand():
 
@@ -52,14 +42,11 @@ def allCommands(message=1):
     try:
 
         if "open" in query:
-            from engine.features import openCommand
             openCommand(query)
         elif "on youtube" in query:
-            from engine.features import PlayYoutube
             PlayYoutube(query)
         
         elif "send message" in query or "phone call" in query or "video call" in query:
-            from engine.features import findContact, whatsApp, makeCall, sendMessage
             contact_no, name = findContact(query)
             if(contact_no != 0):
                 speak("Which mode you want to use whatsapp or mobile")
@@ -90,7 +77,6 @@ def allCommands(message=1):
                     whatsApp(contact_no, query, message, name)
 
         else:
-            from engine.features import geminai
             geminai(query)
     except:
         print("error")

@@ -14,7 +14,7 @@ try:
 except ImportError:
     pyaudio = None
 import pyautogui
-from engine.command import speak
+from engine.speech import speak
 from engine.config import ASSISTANT_NAME, LLM_KEY
 # Playing assiatnt sound function
 import pywhatkit as kit
