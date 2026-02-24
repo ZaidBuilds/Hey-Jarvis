@@ -129,6 +129,26 @@ def hotword():
 
 
 # find contacts
+def get_active_window_title():
+    try:
+        import ctypes
+        hwnd = ctypes.windll.user32.GetForegroundWindow()
+        length = ctypes.windll.user32.GetWindowTextLengthW(hwnd)
+        buff = ctypes.create_unicode_buffer(length + 1)
+        ctypes.windll.user32.GetWindowTextW(hwnd, buff, length + 1)
+        return buff.value
+    except:
+        return ""
+
+def wait_for_window(title_fragment, timeout=5):
+    start_time = time.time()
+    while time.time() - start_time < timeout:
+        active_title = get_active_window_title()
+        if active_title and title_fragment.lower() in active_title.lower():
+            return True
+        time.sleep(0.5)
+    return False
+
 def findContact(query):
     
     words_to_remove = [ASSISTANT_NAME, 'make', 'a', 'to', 'phone', 'call', 'send', 'message', 'wahtsapp', 'video']
@@ -178,9 +198,14 @@ def whatsApp(mobile_no, message, flag, name):
 
     # Open WhatsApp with the constructed URL using cmd.exe
     subprocess.run(full_command, shell=True)
-    time.sleep(5)
-    subprocess.run(full_command, shell=True)
     
+    # Wait for WhatsApp window to open and become active
+    # This prevents blocking for 5 seconds if the app opens quickly
+    if not wait_for_window("WhatsApp", timeout=5):
+        # Fallback: if not detected, try running command again to focus
+        subprocess.run(full_command, shell=True)
+        time.sleep(1) # Small delay to allow focus
+
     pyautogui.hotkey('ctrl', 'f')
 
     for i in range(1, target_tab):
