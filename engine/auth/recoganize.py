@@ -2,6 +2,7 @@ from sys import flags
 import time
 import cv2
 import pyautogui as p
+from engine.db import con, cursor
 
 
 def AuthenticateFace():
@@ -17,12 +18,9 @@ def AuthenticateFace():
 
     font = cv2.FONT_HERSHEY_SIMPLEX  # denotes the font type
 
-
-    id = 2  # number of persons you want to Recognize
-
-
-    names = ['', 'Digambar']  # names, leave first empty bcz counter starts from 0
-
+    # Fetch users from database
+    cursor.execute("SELECT id, name FROM users")
+    users_map = {row[0]: row[1] for row in cursor.fetchall()}
 
     cam = cv2.VideoCapture(0, cv2.CAP_DSHOW)  # cv2.CAP_DSHOW to remove warning
     cam.set(3, 640)  # set video FrameWidht
@@ -58,7 +56,7 @@ def AuthenticateFace():
 
             # Check if accuracy is less them 100 ==> "0" is perfect match
             if (accuracy < 100):
-                id = names[id]
+                id = users_map.get(id, "unknown")
                 accuracy = "  {0}%".format(round(100 - accuracy))
                 flag = 1
             else:
