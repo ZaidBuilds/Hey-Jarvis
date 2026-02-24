@@ -138,6 +138,11 @@ def findContact(query):
         query = query.strip().lower()
         cursor.execute("SELECT mobile_no FROM contacts WHERE LOWER(name) LIKE ? OR LOWER(name) LIKE ?", ('%' + query + '%', query + '%'))
         results = cursor.fetchall()
+
+        if not results:
+            speak('not exist in contacts')
+            return 0, 0
+
         print(results[0][0])
         mobile_number_str = str(results[0][0])
 
@@ -145,8 +150,9 @@ def findContact(query):
             mobile_number_str = '+91' + mobile_number_str
 
         return mobile_number_str, query
-    except:
-        speak('not exist in contacts')
+    except Exception as e:
+        print(f"Error finding contact: {e}")
+        speak('error finding contact')
         return 0, 0
     
 def whatsApp(mobile_no, message, flag, name):
