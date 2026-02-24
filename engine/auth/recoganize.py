@@ -2,6 +2,7 @@ from sys import flags
 import time
 import cv2
 import pyautogui as p
+import os
 
 
 def AuthenticateFace():
@@ -10,8 +11,9 @@ def AuthenticateFace():
     # Local Binary Patterns Histograms
     recognizer = cv2.face.LBPHFaceRecognizer_create()
 
-    recognizer.read('engine\\auth\\trainer\\trainer.yml')  # load trained model
-    cascadePath = "engine\\auth\\haarcascade_frontalface_default.xml"
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    recognizer.read(os.path.join(BASE_DIR, 'trainer', 'trainer.yml'))  # load trained model
+    cascadePath = os.path.join(BASE_DIR, "haarcascade_frontalface_default.xml")
     # initializing haar cascade for object detection approach
     faceCascade = cv2.CascadeClassifier(cascadePath)
 
