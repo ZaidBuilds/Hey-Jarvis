@@ -137,9 +137,9 @@ def findContact(query):
     try:
         query = query.strip().lower()
         cursor.execute("SELECT mobile_no FROM contacts WHERE LOWER(name) LIKE ? OR LOWER(name) LIKE ?", ('%' + query + '%', query + '%'))
-        results = cursor.fetchall()
-        print(results[0][0])
-        mobile_number_str = str(results[0][0])
+        results = cursor.fetchone()
+        print(results[0])
+        mobile_number_str = str(results[0])
 
         if not mobile_number_str.startswith('+91'):
             mobile_number_str = '+91' + mobile_number_str
