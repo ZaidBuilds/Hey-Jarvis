@@ -138,6 +138,11 @@ def findContact(query):
         query = query.strip().lower()
         cursor.execute("SELECT mobile_no FROM contacts WHERE LOWER(name) LIKE ? OR LOWER(name) LIKE ?", ('%' + query + '%', query + '%'))
         results = cursor.fetchall()
+
+        if not results:
+            speak('not exist in contacts')
+            return 0, 0
+
         print(results[0][0])
         mobile_number_str = str(results[0][0])
 
@@ -145,7 +150,12 @@ def findContact(query):
             mobile_number_str = '+91' + mobile_number_str
 
         return mobile_number_str, query
-    except:
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        speak("Database error")
+        return 0, 0
+    except Exception as e:
+        print(f"Error in findContact: {e}")
         speak('not exist in contacts')
         return 0, 0
     
