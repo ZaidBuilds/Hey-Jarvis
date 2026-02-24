@@ -32,7 +32,6 @@ def takecommand():
         query = r.recognize_google(audio, language='en-in')
         print(f"user said: {query}")
         eel.DisplayMessage(query)
-        time.sleep(2)
        
     except Exception as e:
         return ""
