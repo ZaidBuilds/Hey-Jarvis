@@ -181,27 +181,43 @@ $(document).ready(function () {
         console.log(data)
 
         let placeholder = document.querySelector("#TableData");
-        let out = "";
+        placeholder.innerHTML = "";
+        let fragment = document.createDocumentFragment();
         let index = 0
         for (let i = 0; i < data.length; i++) {
             index++
-            out += `
-                    <tr>
-                        <td class="text-light"> ${index} </td>
-                        <td class="text-light"> ${data[i][1]} </td>
-                        <td class="text-light"> ${data[i][2]} </td>
-                        <td class="text-light"> <button id="${data[i][0]}" onClick="SysDeleteID(this.id)" class="btn btn-sm btn-glow-red">Delete</button></td>
-                        
-                    </tr>
-            `;
+            let tr = document.createElement('tr');
 
-            // console.log(data[i][0])
-            // console.log(data[i][1])
+            let td1 = document.createElement('td');
+            td1.className = "text-light";
+            td1.textContent = index;
+            tr.appendChild(td1);
 
+            let td2 = document.createElement('td');
+            td2.className = "text-light";
+            td2.textContent = data[i][1];
+            tr.appendChild(td2);
+
+            let td3 = document.createElement('td');
+            td3.className = "text-light";
+            td3.textContent = data[i][2];
+            tr.appendChild(td3);
+
+            let td4 = document.createElement('td');
+            td4.className = "text-light";
+            let btn = document.createElement('button');
+            btn.id = data[i][0];
+            btn.setAttribute('onClick', 'SysDeleteID(this.id)');
+            btn.className = "btn btn-sm btn-glow-red";
+            btn.textContent = "Delete";
+            td4.appendChild(btn);
+            tr.appendChild(td4);
+
+            fragment.appendChild(tr);
 
         }
 
-        placeholder.innerHTML = out;
+        placeholder.appendChild(fragment);
 
     }
 
