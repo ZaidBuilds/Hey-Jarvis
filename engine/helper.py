@@ -37,7 +37,6 @@ def keyEvent(key_code):
 def tapEvents(x, y):
     command =  f'adb shell input tap {x} {y}'
     os.system(command)
-    time.sleep(1)
 
 # Input Event is used to insert text in mobile
 def adbInput(message):
