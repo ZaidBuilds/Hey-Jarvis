@@ -4,7 +4,6 @@ from urllib.parse import quote
 import re
 import sqlite3
 import struct
-import subprocess
 import time
 import webbrowser
 from playsound import playsound
@@ -173,13 +172,9 @@ def whatsApp(mobile_no, message, flag, name):
     # Construct the URL
     whatsapp_url = f"whatsapp://send?phone={mobile_no}&text={encoded_message}"
 
-    # Construct the full command
-    full_command = f'start "" "{whatsapp_url}"'
-
-    # Open WhatsApp with the constructed URL using cmd.exe
-    subprocess.run(full_command, shell=True)
+    # Open WhatsApp with the constructed URL
+    webbrowser.open(whatsapp_url)
     time.sleep(5)
-    subprocess.run(full_command, shell=True)
     
     pyautogui.hotkey('ctrl', 'f')
 
