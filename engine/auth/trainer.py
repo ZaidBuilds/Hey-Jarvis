@@ -3,10 +3,11 @@ import numpy as np
 from PIL import Image #pillow package
 import os
 
-path = 'engine\\auth\\samples' # Path for samples already taken
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+path = os.path.join(BASE_DIR, 'samples') # Path for samples already taken
 
 recognizer = cv2.face.LBPHFaceRecognizer_create() # Local Binary Patterns Histograms
-detector = cv2.CascadeClassifier("engine\\auth\\haarcascade_frontalface_default.xml")
+detector = cv2.CascadeClassifier(os.path.join(BASE_DIR, "haarcascade_frontalface_default.xml"))
 #Haar Cascade classifier is an effective object detection approach
 
 
@@ -35,6 +36,6 @@ print ("Training faces. It will take a few seconds. Wait ...")
 faces,ids = Images_And_Labels(path)
 recognizer.train(faces, np.array(ids))
 
-recognizer.write('engine\\auth\\trainer\\trainer.yml')  # Save the trained model as trainer.yml
+recognizer.write(os.path.join(BASE_DIR, 'trainer', 'trainer.yml'))  # Save the trained model as trainer.yml
 
 print("Model trained, Now we can recognize your face.")
