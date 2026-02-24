@@ -2,16 +2,27 @@ import pyttsx3
 import speech_recognition as sr
 import eel
 import time
+def init_engine():
+    try:
+        engine = pyttsx3.init('sapi5')
+        voices = engine.getProperty('voices')
+        engine.setProperty('voice', voices[0].id)
+        engine.setProperty('rate', 174)
+        return engine
+    except Exception as e:
+        print(f"Failed to initialize TTS engine: {e}")
+        return None
+
+tts_engine = init_engine()
+
 def speak(text):
     text = str(text)
-    engine = pyttsx3.init('sapi5')
-    voices = engine.getProperty('voices') 
-    engine.setProperty('voice', voices[0].id)
-    engine.setProperty('rate', 174)
     eel.DisplayMessage(text)
-    engine.say(text)
+    if tts_engine:
+        tts_engine.say(text)
     eel.receiverText(text)
-    engine.runAndWait()
+    if tts_engine:
+        tts_engine.runAndWait()
 
 
 def takecommand():
