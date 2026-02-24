@@ -41,7 +41,6 @@ def playAssistantSound():
 def openCommand(query):
     query = query.replace(ASSISTANT_NAME, "")
     query = query.replace("open", "")
-    query.lower()
 
     app_name = query.strip()
 
@@ -69,9 +68,11 @@ def openCommand(query):
                     speak("Opening "+query)
                     try:
                         os.system('start '+query)
-                    except:
+                    except Exception as e:
+                        print("not found", e)
                         speak("not found")
-        except:
+        except Exception as e:
+            print("some thing went wrong", e)
             speak("some thing went wrong")
 
        
