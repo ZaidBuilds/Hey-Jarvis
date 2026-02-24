@@ -203,10 +203,13 @@ def chatBot(query):
 # android automation
 
 def makeCall(name, mobileNo):
-    mobileNo =mobileNo.replace(" ", "")
+    # Sanitize mobileNo to prevent command injection on Android shell
+    # Allow only digits, +, *, and #. Remove everything else.
+    mobileNo = re.sub(r'[^0-9+*#]', '', mobileNo)
+
     speak("Calling "+name)
-    command = 'adb shell am start -a android.intent.action.CALL -d tel:'+mobileNo
-    os.system(command)
+    command = ['adb', 'shell', 'am', 'start', '-a', 'android.intent.action.CALL', '-d', 'tel:'+mobileNo]
+    subprocess.run(command)
 
 
 # to send message
