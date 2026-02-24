@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rendering Verification</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #333; color: white; }
+        .btn-glow-red { background-color: red; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3>System Commands</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col" class="text-light">#</th>
+                    <th scope="col" class="text-light">Keyword</th>
+                    <th scope="col" class="text-light">Path</th>
+                    <th scope="col" class="text-light">Delete</th>
+                </tr>
+            </thead>
+            <tbody id="TableData"></tbody>
+        </table>
+    </div>
+
+    <script>
+        function SysDeleteID(id) {
+            console.log("Delete " + id);
+        }
+
+        // The fixed function
+        function displaySysCommand(array) {
+            let data = JSON.parse(array);
+            let placeholder = document.querySelector("#TableData");
+            placeholder.innerHTML = "";
+
+            let index = 0;
+            for (let i = 0; i < data.length; i++) {
+                index++;
+                let row = document.createElement("tr");
+
+                let colIndex = document.createElement("td");
+                colIndex.className = "text-light";
+                colIndex.textContent = index;
+                row.appendChild(colIndex);
+
+                let colName = document.createElement("td");
+                colName.className = "text-light";
+                colName.textContent = data[i][1];
+                row.appendChild(colName);
+
+                let colPath = document.createElement("td");
+                colPath.className = "text-light";
+                colPath.textContent = data[i][2];
+                row.appendChild(colPath);
+
+                let colAction = document.createElement("td");
+                colAction.className = "text-light";
+                let btn = document.createElement("button");
+                btn.id = data[i][0];
+                btn.className = "btn btn-sm btn-glow-red";
+                btn.textContent = "Delete";
+                btn.onclick = function () { SysDeleteID(this.id) };
+                colAction.appendChild(btn);
+                row.appendChild(colAction);
+
+                placeholder.appendChild(row);
+            }
+        }
+
+        const safeData = [
+            ["1", "Notepad", "C:\\Windows\\System32\\notepad.exe"],
+            ["2", "Calc", "calc.exe"]
+        ];
+
+        displaySysCommand(JSON.stringify(safeData));
+    </script>
+</body>
+</html>
