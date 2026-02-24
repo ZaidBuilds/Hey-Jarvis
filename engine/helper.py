@@ -43,7 +43,7 @@ def tapEvents(x, y):
 def adbInput(message):
     command =  f'adb shell input text "{message}"'
     os.system(command)
-    time.sleep(1)
+    time.sleep(0.05)
 
 # to go complete back
 def goback(key_code):
