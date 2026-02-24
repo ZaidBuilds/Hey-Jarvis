@@ -112,13 +112,16 @@ def hotword():
                 print("hotword detected")
 
                 # pressing shorcut key win+j
-                import pyautogui as autogui
-                autogui.keyDown("win")
-                autogui.press("j")
+                pyautogui.keyDown("win")
+                pyautogui.press("j")
                 time.sleep(2)
-                autogui.keyUp("win")
+                pyautogui.keyUp("win")
                 
-    except:
+    except KeyboardInterrupt:
+        pass
+    except Exception as e:
+        print(f"Error in hotword detection: {e}")
+    finally:
         if porcupine is not None:
             porcupine.delete()
         if audio_stream is not None:
