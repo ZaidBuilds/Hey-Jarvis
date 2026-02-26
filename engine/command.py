@@ -2,16 +2,21 @@ import pyttsx3
 import speech_recognition as sr
 import eel
 import time
-def speak(text):
-    text = str(text)
+try:
     engine = pyttsx3.init('sapi5')
     voices = engine.getProperty('voices') 
     engine.setProperty('voice', voices[0].id)
     engine.setProperty('rate', 174)
+except Exception as e:
+    engine = None
+
+def speak(text):
+    text = str(text)
     eel.DisplayMessage(text)
-    engine.say(text)
-    eel.receiverText(text)
-    engine.runAndWait()
+    if engine:
+        engine.say(text)
+        eel.receiverText(text)
+        engine.runAndWait()
 
 
 def takecommand():
