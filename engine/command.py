@@ -2,12 +2,22 @@ import pyttsx3
 import speech_recognition as sr
 import eel
 import time
+
+_engine = None
+
+def get_engine():
+    """Lazy initialization for the pyttsx3 engine to prevent severe latency."""
+    global _engine
+    if _engine is None:
+        _engine = pyttsx3.init('sapi5')
+        voices = _engine.getProperty('voices')
+        _engine.setProperty('voice', voices[0].id)
+        _engine.setProperty('rate', 174)
+    return _engine
+
 def speak(text):
     text = str(text)
-    engine = pyttsx3.init('sapi5')
-    voices = engine.getProperty('voices') 
-    engine.setProperty('voice', voices[0].id)
-    engine.setProperty('rate', 174)
+    engine = get_engine()
     eel.DisplayMessage(text)
     engine.say(text)
     eel.receiverText(text)
