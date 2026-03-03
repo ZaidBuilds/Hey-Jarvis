@@ -1,0 +1,3 @@
+## 2024-05-14 - SAPI5 TTS Engine Latency
+**Learning:** Loading `pyttsx3` with the `sapi5` driver on every call to `speak()` causes severe latency due to the continuous reloading of COM objects and Windows drivers.
+**Action:** Always cache the TTS engine instance globally using lazy initialization to ensure the SAPI5 engine is only loaded once per session, drastically reducing speech response times.

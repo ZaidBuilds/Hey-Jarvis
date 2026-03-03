@@ -2,12 +2,24 @@ import pyttsx3
 import speech_recognition as sr
 import eel
 import time
+
+# Cache the TTS engine globally to prevent severe latency from
+# repeatedly loading SAPI5 COM objects and drivers on every speak() call.
+_engine = None
+
+def get_engine():
+    global _engine
+    if _engine is None:
+        _engine = pyttsx3.init('sapi5')
+        voices = _engine.getProperty('voices')
+        if voices:
+            _engine.setProperty('voice', voices[0].id)
+        _engine.setProperty('rate', 174)
+    return _engine
+
 def speak(text):
     text = str(text)
-    engine = pyttsx3.init('sapi5')
-    voices = engine.getProperty('voices') 
-    engine.setProperty('voice', voices[0].id)
-    engine.setProperty('rate', 174)
+    engine = get_engine()
     eel.DisplayMessage(text)
     engine.say(text)
     eel.receiverText(text)
