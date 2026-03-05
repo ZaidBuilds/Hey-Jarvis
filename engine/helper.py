@@ -14,11 +14,15 @@ def extract_yt_term(command):
 
 
 def remove_words(input_string, words_to_remove):
+    # Convert words_to_remove to a set for O(1) lookups
+    # ⚡ Bolt: Using a set significantly improves performance compared to O(N) list traversal
+    words_to_remove_set = set(word.lower() for word in words_to_remove)
+
     # Split the input string into words
     words = input_string.split()
 
     # Remove unwanted words
-    filtered_words = [word for word in words if word.lower() not in words_to_remove]
+    filtered_words = [word for word in words if word.lower() not in words_to_remove_set]
 
     # Join the remaining words back into a string
     result_string = ' '.join(filtered_words)
