@@ -2,16 +2,24 @@ import pyttsx3
 import speech_recognition as sr
 import eel
 import time
+
+_engine = None
+
 def speak(text):
+    global _engine
     text = str(text)
-    engine = pyttsx3.init('sapi5')
-    voices = engine.getProperty('voices') 
-    engine.setProperty('voice', voices[0].id)
-    engine.setProperty('rate', 174)
+
+    # ⚡ Bolt: Lazy load pyttsx3 engine to prevent expensive COM object re-initialization on every speak call
+    if _engine is None:
+        _engine = pyttsx3.init('sapi5')
+        voices = _engine.getProperty('voices')
+        _engine.setProperty('voice', voices[0].id)
+        _engine.setProperty('rate', 174)
+
     eel.DisplayMessage(text)
-    engine.say(text)
+    _engine.say(text)
     eel.receiverText(text)
-    engine.runAndWait()
+    _engine.runAndWait()
 
 
 def takecommand():
