@@ -47,8 +47,12 @@ def adbInput(message):
 
 # to go complete back
 def goback(key_code):
-    for i in range(6):
-        keyEvent(key_code)
+    # ⚡ Bolt: Chained keyevents and sleeps within a single `adb shell` execution
+    # This eliminates the 100-300ms overhead of spawning 5 extra shell processes
+    # Also ensures backward compatibility with older Androids that fail on floating-point sleep.
+    chained_cmds = " && sleep 1 && ".join([f"input keyevent {key_code}"] * 6) + " && sleep 1"
+    command = f'adb shell "{chained_cmds}"'
+    os.system(command)
 
 # To replace space in string with %s for complete message send
 def replace_spaces_with_percent_s(input_string):

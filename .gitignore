@@ -1,5 +1,6 @@
 /envjarvis
 contacts.csv
 jarvis.db
-/engine/__pycache__
+__pycache__/
+*.pyc
 /engine/cookies.json
