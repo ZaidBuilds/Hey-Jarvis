@@ -17,8 +17,12 @@ def remove_words(input_string, words_to_remove):
     # Split the input string into words
     words = input_string.split()
 
+    # ⚡ Bolt: Convert list to set for O(1) membership lookups instead of O(N) list traversal
+    # This significantly improves performance when filtering long inputs against many stopwords
+    stop_words_set = set(word.lower() for word in words_to_remove)
+
     # Remove unwanted words
-    filtered_words = [word for word in words if word.lower() not in words_to_remove]
+    filtered_words = [word for word in words if word.lower() not in stop_words_set]
 
     # Join the remaining words back into a string
     result_string = ' '.join(filtered_words)
