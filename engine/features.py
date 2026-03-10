@@ -50,20 +50,20 @@ def openCommand(query):
         try:
             cursor.execute(
                 'SELECT path FROM sys_command WHERE name IN (?)', (app_name,))
-            results = cursor.fetchall()
+            results = cursor.fetchone()
 
-            if len(results) != 0:
+            if results:
                 speak("Opening "+query)
-                os.startfile(results[0][0])
+                os.startfile(results[0])
 
-            elif len(results) == 0: 
+            elif not results:
                 cursor.execute(
                 'SELECT url FROM web_command WHERE name IN (?)', (app_name,))
-                results = cursor.fetchall()
+                results = cursor.fetchone()
                 
-                if len(results) != 0:
+                if results:
                     speak("Opening "+query)
-                    webbrowser.open(results[0][0])
+                    webbrowser.open(results[0])
 
                 else:
                     speak("Opening "+query)
