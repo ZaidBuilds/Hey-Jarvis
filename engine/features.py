@@ -178,8 +178,30 @@ def whatsApp(mobile_no, message, flag, name):
 
     # Open WhatsApp with the constructed URL using cmd.exe
     subprocess.run(full_command, shell=True)
-    time.sleep(5)
-    subprocess.run(full_command, shell=True)
+
+    # Wait for WhatsApp window to open and be active (Performance Optimization)
+    detected = False
+    try:
+        # Check every 0.5s for up to 5 seconds
+        for _ in range(10):
+            windows = pyautogui.getWindowsWithTitle("WhatsApp")
+            if windows:
+                win = windows[0]
+                if not win.isActive:
+                    try:
+                        win.activate()
+                    except:
+                        pass
+                if win.isActive:
+                    detected = True
+                    break
+            time.sleep(0.5)
+    except Exception as e:
+        print(f"Error checking window: {e}")
+        time.sleep(5)
+
+    if not detected:
+        subprocess.run(full_command, shell=True)
     
     pyautogui.hotkey('ctrl', 'f')
 
