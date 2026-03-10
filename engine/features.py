@@ -68,7 +68,7 @@ def openCommand(query):
                 else:
                     speak("Opening "+query)
                     try:
-                        os.system('start '+query)
+                        os.startfile(query)
                     except:
                         speak("not found")
         except:
