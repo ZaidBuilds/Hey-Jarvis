@@ -29,8 +29,7 @@ try:
 except ImportError:
     hugchat = None
 
-con = sqlite3.connect("jarvis.db")
-cursor = con.cursor()
+from engine.db import con, cursor
 
 @eel.expose
 def playAssistantSound():
