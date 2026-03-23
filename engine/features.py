@@ -235,18 +235,22 @@ def sendMessage(message, mobileNo, name):
     speak("message send successfully to "+name)
 
 import google.generativeai as genai
+
+_gemini_model = None
+
 def geminai(query):
+    global _gemini_model
     try:
         query = query.replace(ASSISTANT_NAME, "")
         query = query.replace("search", "")
-        # Set your API key
-        genai.configure(api_key=LLM_KEY)
 
-        # Select a model
-        model = genai.GenerativeModel("gemini-2.5-flash")
+        # ⚡ Bolt: Lazy initialize the Gemini model to avoid redundant API configuration and object creation
+        if _gemini_model is None:
+            genai.configure(api_key=LLM_KEY)
+            _gemini_model = genai.GenerativeModel("gemini-2.5-flash")
 
         # Generate a response
-        response = model.generate_content(query)
+        response = _gemini_model.generate_content(query)
         filter_text = markdown_to_text(response.text)
         speak(filter_text)
     except Exception as e:
