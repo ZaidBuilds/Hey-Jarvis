@@ -181,27 +181,20 @@ $(document).ready(function () {
         console.log(data)
 
         let placeholder = document.querySelector("#TableData");
-        let out = "";
-        let index = 0
+        let out = [];
         for (let i = 0; i < data.length; i++) {
-            index++
-            out += `
+            out.push(`
                     <tr>
-                        <td class="text-light"> ${index} </td>
+                        <td class="text-light"> ${i + 1} </td>
                         <td class="text-light"> ${data[i][1]} </td>
                         <td class="text-light"> ${data[i][2]} </td>
                         <td class="text-light"> <button id="${data[i][0]}" onClick="SysDeleteID(this.id)" class="btn btn-sm btn-glow-red">Delete</button></td>
                         
                     </tr>
-            `;
-
-            // console.log(data[i][0])
-            // console.log(data[i][1])
-
-
+            `);
         }
 
-        placeholder.innerHTML = out;
+        placeholder.innerHTML = out.join('');
 
     }
 
@@ -244,27 +237,20 @@ $(document).ready(function () {
         console.log(data)
 
         let placeholder = document.querySelector("#WebTableData");
-        let out = "";
-        let index = 0
+        let out = [];
         for (let i = 0; i < data.length; i++) {
-            index++
-            out += `
+            out.push(`
                     <tr>
-                        <td class="text-light"> ${index} </td>
+                        <td class="text-light"> ${i + 1} </td>
                         <td class="text-light"> ${data[i][1]} </td>
                         <td class="text-light"> ${data[i][2]} </td>
                         <td class="text-light"> <button id="${data[i][0]}" onClick="WebDeleteID(this.id)" class="btn btn-sm btn-glow-red">Delete</button></td>
                         
                     </tr>
-            `;
-
-            // console.log(data[i][0])
-            // console.log(data[i][1])
-
-
+            `);
         }
 
-        placeholder.innerHTML = out;
+        placeholder.innerHTML = out.join('');
 
     }
 
@@ -310,13 +296,11 @@ $(document).ready(function () {
         console.log(data)
 
         let placeholder = document.querySelector("#ContactTableData");
-        let out = "";
-        let index = 0
+        let out = [];
         for (let i = 0; i < data.length; i++) {
-            index++
-            out += `
+            out.push(`
                     <tr>
-                        <td class="text-light"> ${index} </td>
+                        <td class="text-light"> ${i + 1} </td>
                         <td class="text-light"> ${data[i][1]} </td>
                         <td class="text-light"> ${data[i][2]} </td>
                         <td class="text-light"> ${data[i][3]} </td>
@@ -324,12 +308,10 @@ $(document).ready(function () {
                         <td class="text-light"> <button id="${data[i][0]}" onClick="ContactDeleteID(this.id)" class="btn btn-sm btn-glow-red">Delete</button></td>
                         
                     </tr>
-            `;
-
-
+            `);
         }
 
-        placeholder.innerHTML = out;
+        placeholder.innerHTML = out.join('');
 
     }
 
