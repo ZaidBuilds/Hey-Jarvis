@@ -1,5 +1,4 @@
 from sys import flags
-import time
 import cv2
 import pyautogui as p
 
