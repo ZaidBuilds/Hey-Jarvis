@@ -1,6 +1,7 @@
 import os
 import re
 import time
+import subprocess
 import markdown2
 from bs4 import BeautifulSoup
 
@@ -29,20 +30,17 @@ def remove_words(input_string, words_to_remove):
 
 # key events like receive call, stop call, go back
 def keyEvent(key_code):
-    command =  f'adb shell input keyevent {key_code}'
-    os.system(command)
+    subprocess.run(['adb', 'shell', 'input', 'keyevent', str(key_code)], shell=False)
     time.sleep(1)
 
 # Tap event used to tap anywhere on screen
 def tapEvents(x, y):
-    command =  f'adb shell input tap {x} {y}'
-    os.system(command)
+    subprocess.run(['adb', 'shell', 'input', 'tap', str(x), str(y)], shell=False)
     time.sleep(1)
 
 # Input Event is used to insert text in mobile
 def adbInput(message):
-    command =  f'adb shell input text "{message}"'
-    os.system(command)
+    subprocess.run(['adb', 'shell', 'input', 'text', str(message)], shell=False)
     time.sleep(1)
 
 # to go complete back
