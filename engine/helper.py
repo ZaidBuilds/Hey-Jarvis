@@ -1,5 +1,6 @@
 import os
 import re
+import subprocess
 import time
 import markdown2
 from bs4 import BeautifulSoup
@@ -41,8 +42,7 @@ def tapEvents(x, y):
 
 # Input Event is used to insert text in mobile
 def adbInput(message):
-    command =  f'adb shell input text "{message}"'
-    os.system(command)
+    subprocess.run(["adb", "shell", "input", "text", message], shell=False)
     time.sleep(1)
 
 # to go complete back
