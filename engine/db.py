@@ -28,6 +28,32 @@ cursor = con.cursor()
 # Create a table with the desired columns
 # cursor.execute('''CREATE TABLE IF NOT EXISTS contacts (id integer primary key, name VARCHAR(200), mobile_no VARCHAR(255), email VARCHAR(255) NULL, address VARCHAR(255) NULL)''')
 
+# Add users table for authentication
+query = "CREATE TABLE IF NOT EXISTS users(id integer primary key, name VARCHAR(200))"
+cursor.execute(query)
+con.commit()
+
+# Insert default user if table is empty
+cursor.execute("SELECT count(*) FROM users")
+if cursor.fetchone()[0] == 0:
+    cursor.execute("INSERT INTO users VALUES (1, 'Digambar')")
+    con.commit()
+
+# query = "INSERT INTO sys_command VALUES (null,'one note', 'C:\\Program Files\\Microsoft Office\\root\\Office16\\ONENOTE.exe')"
+# cursor.execute(query)
+# con.commit()
+
+# query = "INSERT INTO web_command VALUES (null,'youtube', 'https://www.youtube.com/')"
+# cursor.execute(query)
+# con.commit()
+
+
+# testing module
+# app_name = "android studio"
+# cursor.execute('SELECT path FROM sys_command WHERE name IN (?)', (app_name,))
+# results = cursor.fetchall()
+# print(results[0][0])
+
 
 # Specify the column indices you want to import (0-based index)
 # Example: Importing the 1st and 3rd columns
@@ -55,10 +81,5 @@ cursor = con.cursor()
 # results = cursor.fetchall()
 # print(results[0][0])
 
-# Adding personal info table
-# query = "CREATE TABLE IF NOT EXISTS info(name VARCHAR(100), designation VARCHAR(50),mobileno VARCHAR(40), email VARCHAR(200), city VARCHAR(300))"
-# cursor.execute(query)
-
 # Add Column in contacts table
 # cursor.execute("ALTER TABLE contacts ADD COLUMN address VARCHAR(255)")
-
