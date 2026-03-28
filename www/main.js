@@ -181,27 +181,39 @@ $(document).ready(function () {
         console.log(data)
 
         let placeholder = document.querySelector("#TableData");
-        let out = "";
+        placeholder.innerHTML = "";
         let index = 0
         for (let i = 0; i < data.length; i++) {
             index++
-            out += `
-                    <tr>
-                        <td class="text-light"> ${index} </td>
-                        <td class="text-light"> ${data[i][1]} </td>
-                        <td class="text-light"> ${data[i][2]} </td>
-                        <td class="text-light"> <button id="${data[i][0]}" onClick="SysDeleteID(this.id)" class="btn btn-sm btn-glow-red">Delete</button></td>
-                        
-                    </tr>
-            `;
+            let row = document.createElement("tr");
 
-            // console.log(data[i][0])
-            // console.log(data[i][1])
+            let indexCell = document.createElement("td");
+            indexCell.className = "text-light";
+            indexCell.textContent = index;
+            row.appendChild(indexCell);
 
+            let keyCell = document.createElement("td");
+            keyCell.className = "text-light";
+            keyCell.textContent = data[i][1];
+            row.appendChild(keyCell);
 
+            let valueCell = document.createElement("td");
+            valueCell.className = "text-light";
+            valueCell.textContent = data[i][2];
+            row.appendChild(valueCell);
+
+            let actionCell = document.createElement("td");
+            actionCell.className = "text-light";
+            let deleteBtn = document.createElement("button");
+            deleteBtn.id = data[i][0];
+            deleteBtn.className = "btn btn-sm btn-glow-red";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.setAttribute("onClick", "SysDeleteID(this.id)");
+            actionCell.appendChild(deleteBtn);
+            row.appendChild(actionCell);
+
+            placeholder.appendChild(row);
         }
-
-        placeholder.innerHTML = out;
 
     }
 
@@ -244,27 +256,39 @@ $(document).ready(function () {
         console.log(data)
 
         let placeholder = document.querySelector("#WebTableData");
-        let out = "";
+        placeholder.innerHTML = "";
         let index = 0
         for (let i = 0; i < data.length; i++) {
             index++
-            out += `
-                    <tr>
-                        <td class="text-light"> ${index} </td>
-                        <td class="text-light"> ${data[i][1]} </td>
-                        <td class="text-light"> ${data[i][2]} </td>
-                        <td class="text-light"> <button id="${data[i][0]}" onClick="WebDeleteID(this.id)" class="btn btn-sm btn-glow-red">Delete</button></td>
-                        
-                    </tr>
-            `;
+            let row = document.createElement("tr");
 
-            // console.log(data[i][0])
-            // console.log(data[i][1])
+            let indexCell = document.createElement("td");
+            indexCell.className = "text-light";
+            indexCell.textContent = index;
+            row.appendChild(indexCell);
 
+            let keyCell = document.createElement("td");
+            keyCell.className = "text-light";
+            keyCell.textContent = data[i][1];
+            row.appendChild(keyCell);
 
+            let valueCell = document.createElement("td");
+            valueCell.className = "text-light";
+            valueCell.textContent = data[i][2];
+            row.appendChild(valueCell);
+
+            let actionCell = document.createElement("td");
+            actionCell.className = "text-light";
+            let deleteBtn = document.createElement("button");
+            deleteBtn.id = data[i][0];
+            deleteBtn.className = "btn btn-sm btn-glow-red";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.setAttribute("onClick", "WebDeleteID(this.id)");
+            actionCell.appendChild(deleteBtn);
+            row.appendChild(actionCell);
+
+            placeholder.appendChild(row);
         }
-
-        placeholder.innerHTML = out;
 
     }
 
@@ -310,26 +334,49 @@ $(document).ready(function () {
         console.log(data)
 
         let placeholder = document.querySelector("#ContactTableData");
-        let out = "";
+        placeholder.innerHTML = "";
         let index = 0
         for (let i = 0; i < data.length; i++) {
             index++
-            out += `
-                    <tr>
-                        <td class="text-light"> ${index} </td>
-                        <td class="text-light"> ${data[i][1]} </td>
-                        <td class="text-light"> ${data[i][2]} </td>
-                        <td class="text-light"> ${data[i][3]} </td>
-                        <td class="text-light"> ${data[i][4]} </td>
-                        <td class="text-light"> <button id="${data[i][0]}" onClick="ContactDeleteID(this.id)" class="btn btn-sm btn-glow-red">Delete</button></td>
-                        
-                    </tr>
-            `;
+            let row = document.createElement("tr");
 
+            let indexCell = document.createElement("td");
+            indexCell.className = "text-light";
+            indexCell.textContent = index;
+            row.appendChild(indexCell);
 
+            let nameCell = document.createElement("td");
+            nameCell.className = "text-light";
+            nameCell.textContent = data[i][1];
+            row.appendChild(nameCell);
+
+            let mobileCell = document.createElement("td");
+            mobileCell.className = "text-light";
+            mobileCell.textContent = data[i][2];
+            row.appendChild(mobileCell);
+
+            let emailCell = document.createElement("td");
+            emailCell.className = "text-light";
+            emailCell.textContent = data[i][3];
+            row.appendChild(emailCell);
+
+            let addressCell = document.createElement("td");
+            addressCell.className = "text-light";
+            addressCell.textContent = data[i][4];
+            row.appendChild(addressCell);
+
+            let actionCell = document.createElement("td");
+            actionCell.className = "text-light";
+            let deleteBtn = document.createElement("button");
+            deleteBtn.id = data[i][0];
+            deleteBtn.className = "btn btn-sm btn-glow-red";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.setAttribute("onClick", "ContactDeleteID(this.id)");
+            actionCell.appendChild(deleteBtn);
+            row.appendChild(actionCell);
+
+            placeholder.appendChild(row);
         }
-
-        placeholder.innerHTML = out;
 
     }
 
