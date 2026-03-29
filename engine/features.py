@@ -5,6 +5,7 @@ import re
 import sqlite3
 import struct
 import subprocess
+import threading
 import time
 import webbrowser
 from playsound import playsound
@@ -150,44 +151,46 @@ def findContact(query):
         return 0, 0
     
 def whatsApp(mobile_no, message, flag, name):
-    
 
-    if flag == 'message':
-        target_tab = 12
-        jarvis_message = "message send successfully to "+name
+    def run_whatsapp(mobile_no, message, flag, name):
+        if flag == 'message':
+            target_tab = 12
+            jarvis_message = "message send successfully to "+name
 
-    elif flag == 'call':
-        target_tab = 7
-        message = ''
-        jarvis_message = "calling to "+name
+        elif flag == 'call':
+            target_tab = 7
+            message = ''
+            jarvis_message = "calling to "+name
 
-    else:
-        target_tab = 6
-        message = ''
-        jarvis_message = "staring video call with "+name
+        else:
+            target_tab = 6
+            message = ''
+            jarvis_message = "staring video call with "+name
 
 
-    # Encode the message for URL
-    encoded_message = quote(message)
-    print(encoded_message)
-    # Construct the URL
-    whatsapp_url = f"whatsapp://send?phone={mobile_no}&text={encoded_message}"
+        # Encode the message for URL
+        encoded_message = quote(message)
+        print(encoded_message)
+        # Construct the URL
+        whatsapp_url = f"whatsapp://send?phone={mobile_no}&text={encoded_message}"
 
-    # Construct the full command
-    full_command = f'start "" "{whatsapp_url}"'
+        # Construct the full command
+        full_command = f'start "" "{whatsapp_url}"'
 
-    # Open WhatsApp with the constructed URL using cmd.exe
-    subprocess.run(full_command, shell=True)
-    time.sleep(5)
-    subprocess.run(full_command, shell=True)
-    
-    pyautogui.hotkey('ctrl', 'f')
+        # Open WhatsApp with the constructed URL using cmd.exe
+        subprocess.run(full_command, shell=True)
+        time.sleep(5)
+        subprocess.run(full_command, shell=True)
 
-    for i in range(1, target_tab):
-        pyautogui.hotkey('tab')
+        pyautogui.hotkey('ctrl', 'f')
 
-    pyautogui.hotkey('enter')
-    speak(jarvis_message)
+        for i in range(1, target_tab):
+            pyautogui.hotkey('tab')
+
+        pyautogui.hotkey('enter')
+        speak(jarvis_message)
+
+    threading.Thread(target=run_whatsapp, args=(mobile_no, message, flag, name)).start()
 
 # chat bot 
 def chatBot(query):
