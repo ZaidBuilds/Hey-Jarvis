@@ -112,11 +112,10 @@ def hotword():
                 print("hotword detected")
 
                 # pressing shorcut key win+j
-                import pyautogui as autogui
-                autogui.keyDown("win")
-                autogui.press("j")
+                pyautogui.keyDown("win")
+                pyautogui.press("j")
                 time.sleep(2)
-                autogui.keyUp("win")
+                pyautogui.keyUp("win")
                 
     except:
         if porcupine is not None:
