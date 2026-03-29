@@ -2,7 +2,6 @@ import json
 import os
 from urllib.parse import quote
 import re
-import sqlite3
 import struct
 import subprocess
 import time
@@ -29,8 +28,8 @@ try:
 except ImportError:
     hugchat = None
 
-con = sqlite3.connect("jarvis.db")
-cursor = con.cursor()
+# ⚡ Bolt: Reuse the global database connection to avoid redundant I/O and potential concurrency/locking issues.
+from engine.db import con, cursor
 
 @eel.expose
 def playAssistantSound():
