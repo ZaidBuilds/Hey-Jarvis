@@ -23,7 +23,7 @@ try:
 except ImportError:
     pvporcupine = None
 
-from engine.helper import extract_yt_term, markdown_to_text, remove_words
+from engine.helper import extract_yt_term, markdown_to_text, remove_words, replace_spaces_with_percent_s, goback, keyEvent, tapEvents, adbInput
 try:
     from hugchat import hugchat
 except ImportError:
@@ -211,7 +211,6 @@ def makeCall(name, mobileNo):
 
 # to send message
 def sendMessage(message, mobileNo, name):
-    from engine.helper import replace_spaces_with_percent_s, goback, keyEvent, tapEvents, adbInput
     message = replace_spaces_with_percent_s(message)
     mobileNo = replace_spaces_with_percent_s(mobileNo)
     speak("sending message")
