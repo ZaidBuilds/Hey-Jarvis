@@ -118,7 +118,11 @@ def hotword():
                 time.sleep(2)
                 autogui.keyUp("win")
                 
-    except:
+    except KeyboardInterrupt:
+        print("Hotword detection stopped by user")
+    except Exception as e:
+        print(f"Hotword detection error: {e}")
+    finally:
         if porcupine is not None:
             porcupine.delete()
         if audio_stream is not None:
