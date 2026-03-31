@@ -29,8 +29,7 @@ try:
 except ImportError:
     hugchat = None
 
-con = sqlite3.connect("jarvis.db")
-cursor = con.cursor()
+from engine.db import create_connection
 
 @eel.expose
 def playAssistantSound():
@@ -46,6 +45,8 @@ def openCommand(query):
     app_name = query.strip()
 
     if app_name != "":
+        con = create_connection()
+        cursor = con.cursor()
 
         try:
             cursor.execute(
@@ -73,6 +74,8 @@ def openCommand(query):
                         speak("not found")
         except:
             speak("some thing went wrong")
+        finally:
+            con.close()
 
        
 
@@ -134,6 +137,9 @@ def findContact(query):
     words_to_remove = [ASSISTANT_NAME, 'make', 'a', 'to', 'phone', 'call', 'send', 'message', 'wahtsapp', 'video']
     query = remove_words(query, words_to_remove)
 
+    con = create_connection()
+    cursor = con.cursor()
+
     try:
         query = query.strip().lower()
         cursor.execute("SELECT mobile_no FROM contacts WHERE LOWER(name) LIKE ? OR LOWER(name) LIKE ?", ('%' + query + '%', query + '%'))
@@ -148,6 +154,8 @@ def findContact(query):
     except:
         speak('not exist in contacts')
         return 0, 0
+    finally:
+        con.close()
     
 def whatsApp(mobile_no, message, flag, name):
     
@@ -265,6 +273,8 @@ def assistantName():
 
 @eel.expose
 def personalInfo():
+    con = create_connection()
+    cursor = con.cursor()
     try:
         cursor.execute("SELECT * FROM info")
         results = cursor.fetchall()
@@ -273,95 +283,147 @@ def personalInfo():
         return 1    
     except:
         print("no data")
+    finally:
+        con.close()
 
 
 @eel.expose
 def updatePersonalInfo(name, designation, mobileno, email, city):
-    cursor.execute("SELECT COUNT(*) FROM info")
-    count = cursor.fetchone()[0]
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute("SELECT COUNT(*) FROM info")
+        count = cursor.fetchone()[0]
 
-    if count > 0:
-        # Update existing record
-        cursor.execute(
-            '''UPDATE info 
-               SET name=?, designation=?, mobileno=?, email=?, city=?''',
-            (name, designation, mobileno, email, city)
-        )
-    else:
-        # Insert new record if no data exists
-        cursor.execute(
-            '''INSERT INTO info (name, designation, mobileno, email, city) 
-               VALUES (?, ?, ?, ?, ?)''',
-            (name, designation, mobileno, email, city)
-        )
+        if count > 0:
+            # Update existing record
+            cursor.execute(
+                '''UPDATE info
+                   SET name=?, designation=?, mobileno=?, email=?, city=?''',
+                (name, designation, mobileno, email, city)
+            )
+        else:
+            # Insert new record if no data exists
+            cursor.execute(
+                '''INSERT INTO info (name, designation, mobileno, email, city)
+                   VALUES (?, ?, ?, ?, ?)''',
+                (name, designation, mobileno, email, city)
+            )
 
-    con.commit()
-    personalInfo()
-    return 1
+        con.commit()
+        personalInfo()
+        return 1
+    finally:
+        con.close()
 
 
 
 @eel.expose
 def displaySysCommand():
-    cursor.execute("SELECT * FROM sys_command")
-    results = cursor.fetchall()
-    jsonArr = json.dumps(results)
-    eel.displaySysCommand(jsonArr)
-    return 1
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute("SELECT * FROM sys_command")
+        results = cursor.fetchall()
+        jsonArr = json.dumps(results)
+        eel.displaySysCommand(jsonArr)
+        return 1
+    finally:
+        con.close()
 
 
 @eel.expose
 def deleteSysCommand(id):
-    cursor.execute("DELETE FROM sys_command WHERE id = ?", (id,))
-    con.commit()
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute("DELETE FROM sys_command WHERE id = ?", (id,))
+        con.commit()
+    finally:
+        con.close()
 
 
 @eel.expose
 def addSysCommand(key, value):
-    cursor.execute(
-        '''INSERT INTO sys_command VALUES (?, ?, ?)''', (None,key, value))
-    con.commit()
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute(
+            '''INSERT INTO sys_command VALUES (?, ?, ?)''', (None,key, value))
+        con.commit()
+    finally:
+        con.close()
 
 
 @eel.expose
 def displayWebCommand():
-    cursor.execute("SELECT * FROM web_command")
-    results = cursor.fetchall()
-    jsonArr = json.dumps(results)
-    eel.displayWebCommand(jsonArr)
-    return 1
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute("SELECT * FROM web_command")
+        results = cursor.fetchall()
+        jsonArr = json.dumps(results)
+        eel.displayWebCommand(jsonArr)
+        return 1
+    finally:
+        con.close()
 
 
 @eel.expose
 def addWebCommand(key, value):
-    cursor.execute(
-        '''INSERT INTO web_command VALUES (?, ?, ?)''', (None, key, value))
-    con.commit()
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute(
+            '''INSERT INTO web_command VALUES (?, ?, ?)''', (None, key, value))
+        con.commit()
+    finally:
+        con.close()
 
 
 @eel.expose
 def deleteWebCommand(id):
-    cursor.execute("DELETE FROM web_command WHERE Id = ?", (id,))
-    con.commit()
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute("DELETE FROM web_command WHERE Id = ?", (id,))
+        con.commit()
+    finally:
+        con.close()
 
 
 @eel.expose
 def displayPhoneBookCommand():
-    cursor.execute("SELECT * FROM contacts")
-    results = cursor.fetchall()
-    jsonArr = json.dumps(results)
-    eel.displayPhoneBookCommand(jsonArr)
-    return 1
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute("SELECT * FROM contacts")
+        results = cursor.fetchall()
+        jsonArr = json.dumps(results)
+        eel.displayPhoneBookCommand(jsonArr)
+        return 1
+    finally:
+        con.close()
 
 
 @eel.expose
 def deletePhoneBookCommand(id):
-    cursor.execute("DELETE FROM contacts WHERE Id = ?", (id,))
-    con.commit()
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute("DELETE FROM contacts WHERE Id = ?", (id,))
+        con.commit()
+    finally:
+        con.close()
 
 
 @eel.expose
 def InsertContacts(Name, MobileNo, Email, City):
-    cursor.execute(
-        '''INSERT INTO contacts VALUES (?, ?, ?, ?, ?)''', (None,Name, MobileNo, Email, City))
-    con.commit()
+    con = create_connection()
+    cursor = con.cursor()
+    try:
+        cursor.execute(
+            '''INSERT INTO contacts VALUES (?, ?, ?, ?, ?)''', (None,Name, MobileNo, Email, City))
+        con.commit()
+    finally:
+        con.close()
