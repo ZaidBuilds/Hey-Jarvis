@@ -170,16 +170,15 @@ def whatsApp(mobile_no, message, flag, name):
     # Encode the message for URL
     encoded_message = quote(message)
     print(encoded_message)
+    # Sanitize mobile number
+    mobile_no = "".join(filter(lambda x: x.isdigit() or x == '+', str(mobile_no)))
+
     # Construct the URL
     whatsapp_url = f"whatsapp://send?phone={mobile_no}&text={encoded_message}"
 
-    # Construct the full command
-    full_command = f'start "" "{whatsapp_url}"'
-
-    # Open WhatsApp with the constructed URL using cmd.exe
-    subprocess.run(full_command, shell=True)
+    # Open WhatsApp with the constructed URL using webbrowser
+    webbrowser.open(whatsapp_url)
     time.sleep(5)
-    subprocess.run(full_command, shell=True)
     
     pyautogui.hotkey('ctrl', 'f')
 
