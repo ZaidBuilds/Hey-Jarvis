@@ -1,7 +1,34 @@
-from sys import flags
 import time
 import cv2
-import pyautogui as p
+import sqlite3
+
+
+def load_face_names():
+    """
+    Loads face names from the database.
+    Creates the table and inserts default user if it doesn't exist.
+    Returns a dictionary mapping ID to Name.
+    """
+    con = sqlite3.connect("jarvis.db")
+    cursor = con.cursor()
+    cursor.execute("CREATE TABLE IF NOT EXISTS user_faces (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+
+    # Check if table is empty
+    cursor.execute("SELECT count(*) FROM user_faces")
+    if cursor.fetchone()[0] == 0:
+        # Default user as per original code: ID 1 is 'Digambar' (ID 0 was empty string in original list)
+        cursor.execute("INSERT INTO user_faces (id, name) VALUES (1, 'Digambar')")
+        con.commit()
+
+    cursor.execute("SELECT id, name FROM user_faces")
+    results = cursor.fetchall()
+
+    names_dict = {}
+    for row in results:
+        names_dict[row[0]] = row[1]
+
+    con.close()
+    return names_dict
 
 
 def AuthenticateFace():
@@ -17,12 +44,7 @@ def AuthenticateFace():
 
     font = cv2.FONT_HERSHEY_SIMPLEX  # denotes the font type
 
-
-    id = 2  # number of persons you want to Recognize
-
-
-    names = ['', 'Digambar']  # names, leave first empty bcz counter starts from 0
-
+    names = load_face_names()
 
     cam = cv2.VideoCapture(0, cv2.CAP_DSHOW)  # cv2.CAP_DSHOW to remove warning
     cam.set(3, 640)  # set video FrameWidht
@@ -54,19 +76,19 @@ def AuthenticateFace():
             cv2.rectangle(img, (x, y), (x+w, y+h), (0, 255, 0), 2)
 
             # to predict on every single image
-            id, accuracy = recognizer.predict(converted_image[y:y+h, x:x+w])
+            predicted_id, accuracy = recognizer.predict(converted_image[y:y+h, x:x+w])
 
             # Check if accuracy is less them 100 ==> "0" is perfect match
             if (accuracy < 100):
-                id = names[id]
+                name = names.get(predicted_id, "unknown")
                 accuracy = "  {0}%".format(round(100 - accuracy))
                 flag = 1
             else:
-                id = "unknown"
+                name = "unknown"
                 accuracy = "  {0}%".format(round(100 - accuracy))
                 flag = 0
 
-            cv2.putText(img, str(id), (x+5, y-5), font, 1, (255, 255, 255), 2)
+            cv2.putText(img, str(name), (x+5, y-5), font, 1, (255, 255, 255), 2)
             cv2.putText(img, str(accuracy), (x+5, y+h-5),
                         font, 1, (255, 255, 0), 1)
 
