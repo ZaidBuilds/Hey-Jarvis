@@ -1,5 +1,6 @@
 import json
 import os
+import platform
 from urllib.parse import quote
 import re
 import sqlite3
@@ -68,7 +69,12 @@ def openCommand(query):
                 else:
                     speak("Opening "+query)
                     try:
-                        os.system('start '+query)
+                        if platform.system() == "Windows":
+                            os.startfile(query)
+                        elif platform.system() == "Darwin":
+                            subprocess.run(["open", query])
+                        else:
+                            subprocess.run(["xdg-open", query])
                     except:
                         speak("not found")
         except:
