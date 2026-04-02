@@ -190,12 +190,21 @@ def whatsApp(mobile_no, message, flag, name):
     speak(jarvis_message)
 
 # chat bot 
+_chatbot_instance = None
+_chatbot_id = None
+
+def get_chatbot():
+    global _chatbot_instance, _chatbot_id
+    if _chatbot_instance is None:
+        _chatbot_instance = hugchat.ChatBot(cookie_path=r"engine\cookies.json")
+        _chatbot_id = _chatbot_instance.new_conversation()
+        _chatbot_instance.change_conversation(_chatbot_id)
+    return _chatbot_instance
+
 def chatBot(query):
     user_input = query.lower()
-    chatbot = hugchat.ChatBot(cookie_path=r"engine\cookies.json")
-    id = chatbot.new_conversation()
-    chatbot.change_conversation(id)
-    response =  chatbot.chat(user_input)
+    chatbot = get_chatbot()
+    response = chatbot.chat(user_input)
     print(response)
     speak(response)
     return response
