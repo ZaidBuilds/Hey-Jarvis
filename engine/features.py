@@ -190,11 +190,21 @@ def whatsApp(mobile_no, message, flag, name):
     speak(jarvis_message)
 
 # chat bot 
+_chatbot_instance = None
+_chatbot_conversation_id = None
+
+def get_chatbot():
+    global _chatbot_instance, _chatbot_conversation_id
+    if _chatbot_instance is None:
+        # ⚡ Bolt: Lazy load ChatBot to prevent redundant disk I/O and network latency for new conversations
+        _chatbot_instance = hugchat.ChatBot(cookie_path=r"engine\cookies.json")
+        _chatbot_conversation_id = _chatbot_instance.new_conversation()
+        _chatbot_instance.change_conversation(_chatbot_conversation_id)
+    return _chatbot_instance
+
 def chatBot(query):
     user_input = query.lower()
-    chatbot = hugchat.ChatBot(cookie_path=r"engine\cookies.json")
-    id = chatbot.new_conversation()
-    chatbot.change_conversation(id)
+    chatbot = get_chatbot()
     response =  chatbot.chat(user_input)
     print(response)
     speak(response)
@@ -235,15 +245,23 @@ def sendMessage(message, mobileNo, name):
     speak("message send successfully to "+name)
 
 import google.generativeai as genai
+
+_gemini_model = None
+
+def get_gemini_model():
+    global _gemini_model
+    if _gemini_model is None:
+        # ⚡ Bolt: Lazy load Gemini model to prevent redundant API key config and model instantiation overhead
+        genai.configure(api_key=LLM_KEY)
+        _gemini_model = genai.GenerativeModel("gemini-2.5-flash")
+    return _gemini_model
+
 def geminai(query):
     try:
         query = query.replace(ASSISTANT_NAME, "")
         query = query.replace("search", "")
-        # Set your API key
-        genai.configure(api_key=LLM_KEY)
 
-        # Select a model
-        model = genai.GenerativeModel("gemini-2.5-flash")
+        model = get_gemini_model()
 
         # Generate a response
         response = model.generate_content(query)
