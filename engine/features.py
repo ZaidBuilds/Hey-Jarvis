@@ -7,6 +7,7 @@ import struct
 import subprocess
 import time
 import webbrowser
+import threading
 from playsound import playsound
 import eel
 try:
@@ -149,24 +150,11 @@ def findContact(query):
         speak('not exist in contacts')
         return 0, 0
     
-def whatsApp(mobile_no, message, flag, name):
-    
-
-    if flag == 'message':
-        target_tab = 12
-        jarvis_message = "message send successfully to "+name
-
-    elif flag == 'call':
-        target_tab = 7
-        message = ''
-        jarvis_message = "calling to "+name
-
-    else:
-        target_tab = 6
-        message = ''
-        jarvis_message = "staring video call with "+name
-
-
+def _whatsApp_worker(mobile_no, message, target_tab, jarvis_message):
+    """
+    Worker function to execute WhatsApp automation logic in a separate thread.
+    This prevents time.sleep() and UI automation from blocking the main thread.
+    """
     # Encode the message for URL
     encoded_message = quote(message)
     print(encoded_message)
@@ -188,6 +176,27 @@ def whatsApp(mobile_no, message, flag, name):
 
     pyautogui.hotkey('enter')
     speak(jarvis_message)
+
+
+def whatsApp(mobile_no, message, flag, name):
+
+
+    if flag == 'message':
+        target_tab = 12
+        jarvis_message = "message send successfully to "+name
+
+    elif flag == 'call':
+        target_tab = 7
+        message = ''
+        jarvis_message = "calling to "+name
+
+    else:
+        target_tab = 6
+        message = ''
+        jarvis_message = "staring video call with "+name
+
+    # Run the automation logic in a separate thread to avoid blocking the main execution loop
+    threading.Thread(target=_whatsApp_worker, args=(mobile_no, message, target_tab, jarvis_message), daemon=True).start()
 
 # chat bot 
 def chatBot(query):
