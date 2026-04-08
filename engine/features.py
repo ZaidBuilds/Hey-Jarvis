@@ -205,8 +205,8 @@ def chatBot(query):
 def makeCall(name, mobileNo):
     mobileNo =mobileNo.replace(" ", "")
     speak("Calling "+name)
-    command = 'adb shell am start -a android.intent.action.CALL -d tel:'+mobileNo
-    os.system(command)
+    command = ['adb', 'shell', 'am', 'start', '-a', 'android.intent.action.CALL', '-d', 'tel:'+mobileNo]
+    subprocess.run(command, shell=False)
 
 
 # to send message
