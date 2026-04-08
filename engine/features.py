@@ -69,9 +69,9 @@ def openCommand(query):
                     speak("Opening "+query)
                     try:
                         os.system('start '+query)
-                    except:
+                    except Exception as e:
                         speak("not found")
-        except:
+        except Exception as e:
             speak("some thing went wrong")
 
        
@@ -118,7 +118,7 @@ def hotword():
                 time.sleep(2)
                 autogui.keyUp("win")
                 
-    except:
+    except Exception as e:
         if porcupine is not None:
             porcupine.delete()
         if audio_stream is not None:
@@ -145,7 +145,7 @@ def findContact(query):
             mobile_number_str = '+91' + mobile_number_str
 
         return mobile_number_str, query
-    except:
+    except Exception as e:
         speak('not exist in contacts')
         return 0, 0
     
@@ -271,7 +271,7 @@ def personalInfo():
         jsonArr = json.dumps(results[0])
         eel.getData(jsonArr)
         return 1    
-    except:
+    except Exception as e:
         print("no data")
 
 
