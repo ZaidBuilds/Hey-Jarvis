@@ -62,3 +62,7 @@ cursor = con.cursor()
 # Add Column in contacts table
 # cursor.execute("ALTER TABLE contacts ADD COLUMN address VARCHAR(255)")
 
+# ⚡ Bolt: Add indices for frequently queried fields in features.py
+cursor.execute("CREATE INDEX IF NOT EXISTS idx_sys_command_name ON sys_command(name)")
+cursor.execute("CREATE INDEX IF NOT EXISTS idx_web_command_name ON web_command(name)")
+con.commit()
