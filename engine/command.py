@@ -100,7 +100,8 @@ def allCommands(message=1):
         else:
             from engine.features import geminai
             geminai(query)
-    except:
+    except Exception as e:
+        print("Exception:", e)
         print("error")
     
     eel.ShowHood()
