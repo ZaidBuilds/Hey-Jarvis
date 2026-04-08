@@ -42,7 +42,7 @@ def takecommand():
         eel.DisplayMessage(query)
         time.sleep(2)
        
-    except Exception as e:
+    except (sr.UnknownValueError, sr.RequestError):
         return ""
     
     return query.lower()
