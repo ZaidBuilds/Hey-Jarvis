@@ -1,8 +1,9 @@
 import os
 import eel
+import subprocess
 
-from engine.features import *
-from engine.command import *
+from engine.features import playAssistantSound
+from engine.command import speak
 from engine.auth import recoganize
 def start():
     
