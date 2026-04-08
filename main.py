@@ -1,8 +1,8 @@
 import os
 import eel
 
-from engine.features import *
-from engine.command import *
+from engine.features import playAssistantSound
+from engine.command import speak
 from engine.auth import recoganize
 def start():
     
@@ -11,7 +11,7 @@ def start():
     playAssistantSound()
     @eel.expose
     def init():
-        subprocess.call([r'device.bat'])
+        os.system(r'device.bat')
         eel.hideLoader()
         speak("Ready for Face Authentication")
         flag = recoganize.AuthenticateFace()
