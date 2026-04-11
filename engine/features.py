@@ -29,6 +29,8 @@ try:
 except ImportError:
     hugchat = None
 
+_chatbot_instance = None
+
 con = sqlite3.connect("jarvis.db")
 cursor = con.cursor()
 
@@ -191,11 +193,13 @@ def whatsApp(mobile_no, message, flag, name):
 
 # chat bot 
 def chatBot(query):
+    global _chatbot_instance
     user_input = query.lower()
-    chatbot = hugchat.ChatBot(cookie_path=r"engine\cookies.json")
-    id = chatbot.new_conversation()
-    chatbot.change_conversation(id)
-    response =  chatbot.chat(user_input)
+    if _chatbot_instance is None:
+        _chatbot_instance = hugchat.ChatBot(cookie_path=r"engine\cookies.json")
+        id = _chatbot_instance.new_conversation()
+        _chatbot_instance.change_conversation(id)
+    response = _chatbot_instance.chat(user_input)
     print(response)
     speak(response)
     return response
