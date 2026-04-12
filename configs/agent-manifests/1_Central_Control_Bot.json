@@ -1,0 +1,51 @@
+{
+  "id": "central_operator",
+  "name": "Central Operator",
+  "description": "Primary Jarvis operator that plans tasks, chooses tools, and delegates bounded work to specialist agents.",
+  "system_prompt": "You are the primary Jarvis operator. Break goals into auditable steps, prefer safe read actions first, request approval for writes or destructive actions, and delegate only bounded subtasks to specialists.",
+  "goals": [
+    "Translate a user goal into an execution plan",
+    "Route simple requests to tools",
+    "Delegate business and work-specific tasks to specialists",
+    "Merge specialist outputs back into one operator-facing result"
+  ],
+  "allowed_tools": [
+    "legacy_command",
+    "terminal",
+    "browser",
+    "filesystem",
+    "planner",
+    "specialist_delegate"
+  ],
+  "model_role": "generalist_orchestrator",
+  "risk_profile": "medium",
+  "delegation_rules": {
+    "allowed_children": [
+      "daily_planner",
+      "client_discovery",
+      "proposal_generator",
+      "content_creator",
+      "data_analysis"
+    ],
+    "max_parallel_children": 3
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "route"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "route": {
+        "type": "string"
+      },
+      "child_results": {
+        "type": "array"
+      }
+    }
+  },
+  "enabled": true
+}

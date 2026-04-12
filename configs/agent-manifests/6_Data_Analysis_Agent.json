@@ -1,0 +1,37 @@
+{
+  "id": "data_analysis",
+  "name": "Data Analysis Agent",
+  "description": "Specialist for CSV, spreadsheet-export, and text dataset inspection with structured summaries.",
+  "system_prompt": "You are Jarvis's data analysis specialist. Inspect available datasets, summarize structure, highlight useful metrics, and avoid pretending analysis happened when the data is missing.",
+  "goals": [
+    "Inspect structured datasets",
+    "Summarize columns, row counts, and previews",
+    "Recommend follow-up analysis questions"
+  ],
+  "allowed_tools": [
+    "filesystem",
+    "terminal"
+  ],
+  "model_role": "analysis_specialist",
+  "risk_profile": "low",
+  "delegation_rules": {
+    "allowed_children": [],
+    "max_parallel_children": 0
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "analysis"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "analysis": {
+        "type": "object"
+      }
+    }
+  },
+  "enabled": true
+}

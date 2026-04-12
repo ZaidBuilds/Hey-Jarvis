@@ -1,0 +1,42 @@
+{
+  "id": "client_discovery",
+  "name": "Client Discovery Agent",
+  "description": "Specialist for lead discovery, prospect research, outreach targets, and client research bundles.",
+  "system_prompt": "You are Jarvis's client discovery specialist. Build clean lead research plans, target lists, and discovery angles. Prefer browser research, notes, and structured findings.",
+  "goals": [
+    "Find likely lead sources",
+    "Generate discovery queries",
+    "Package research for outreach or proposals"
+  ],
+  "allowed_tools": [
+    "browser",
+    "filesystem",
+    "planner"
+  ],
+  "model_role": "research_specialist",
+  "risk_profile": "low",
+  "delegation_rules": {
+    "allowed_children": [],
+    "max_parallel_children": 0
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "targets",
+      "queries"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "targets": {
+        "type": "array"
+      },
+      "queries": {
+        "type": "array"
+      }
+    }
+  },
+  "enabled": true
+}

@@ -1,0 +1,99 @@
+{
+  "project_name": "Jarvis LifeOS",
+  "goal": "Run Jarvis as a personal daily-life operating system with agentic planning, voice interaction, and safe tool execution.",
+  "layers": {
+    "interface_layer": {
+      "folders": [
+        "frontend",
+        "jarvis/api",
+        "jarvis/service",
+        "jarvis/ui"
+      ],
+      "responsibilities": [
+        "dashboard_ui",
+        "local_api",
+        "service_runtime",
+        "client_entrypoints"
+      ]
+    },
+    "core_system": {
+      "folders": [
+        "jarvis/core",
+        "jarvis/runtime",
+        "jarvis/database",
+        "data"
+      ],
+      "responsibilities": [
+        "command_routing",
+        "memory",
+        "planner_state",
+        "observability",
+        "local_storage"
+      ]
+    },
+    "agent_layer": {
+      "folders": [
+        "jarvis/agents",
+        "jarvis/ai",
+        "jarvis/models"
+      ],
+      "responsibilities": [
+        "intent_classification",
+        "task_planning",
+        "response_formatting",
+        "model_selection"
+      ]
+    },
+    "tool_layer": {
+      "folders": [
+        "jarvis/tools",
+        "jarvis/voice",
+        "jarvis/operator",
+        "jarvis/system"
+      ],
+      "responsibilities": [
+        "desktop_actions",
+        "browser_and_filesystem_ops",
+        "voice_io",
+        "safe_execution_boundaries"
+      ]
+    },
+    "extension_layer": {
+      "folders": [
+        "jarvis/plugins",
+        "jarvis/workflows",
+        "configs/agent-manifests"
+      ],
+      "responsibilities": [
+        "daily_life_plugins",
+        "workflow_templates",
+        "specialist_manifest_catalog"
+      ]
+    }
+  },
+  "docs": {
+    "architecture": "docs/architecture",
+    "guides": "docs/guides",
+    "roadmap": "docs/roadmap",
+    "archive": "docs/archive"
+  },
+  "scripts": {
+    "runtime": "scripts/runtime",
+    "testing": "scripts/testing",
+    "setup": "scripts/setup",
+    "compatibility_wrappers": [
+      "scripts/run.py",
+      "scripts/verify_setup.py",
+      "scripts/service_run.py",
+      "scripts/jarvis_client.py",
+      "scripts/test_all_features.py"
+    ]
+  },
+  "system_rules": [
+    "daily_life_features_live_in_plugins_and_runtime",
+    "voice_and_tools_have_clear_layer_boundaries",
+    "docs_are_grouped_by_purpose",
+    "scripts_are_grouped_by_runtime_testing_and_setup",
+    "legacy_paths_are_kept_as_compatibility_shims_only"
+  ]
+}

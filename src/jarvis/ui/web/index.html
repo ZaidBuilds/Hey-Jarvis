@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gartic Agent Playground</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pro-layout">
+    <header class="main-header">
+        <div class="header-left">
+            <span class="header-status-dot"></span>
+            <h1>Gartic Agent Playground</h1>
+        </div>
+        <div class="header-right">
+            <div class="header-pill">Status: <span id="audio-state-pill">Online</span></div>
+            <div class="header-clock" id="status-clock">00:00</div>
+            <button class="header-pill" style="background:#e94e31; border:none; color:white; font-weight:700; cursor:pointer;">Stop</button>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        <!-- LEFT: VOICE PANEL -->
+        <section class="grid-panel voice-panel">
+            <div class="panel-header">VOICE</div>
+            <div class="panel-body">
+                <div id="VoiceVisualizer" class="voice-visualizer">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CENTER: LOG PANEL -->
+        <section class="grid-panel chat-col">
+            <div class="panel-header">LOG</div>
+            <div class="panel-body transcript-body" id="VenomTranscript">
+            </div>
+            <div class="panel-input-area">
+                <div class="input-container">
+                    <i class="bi bi-chat-left-dots"></i>
+                    <input type="text" id="chatbox" placeholder="Type a message..." autocomplete="off">
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: DESCRIPTION PANEL -->
+        <aside class="grid-panel meta-col">
+            <div class="panel-header">DESCRIPTION</div>
+            <div class="panel-body">
+                <div class="sidebar-section">
+                    <p>A cloud sideboard for testing multimodal AI agents.</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>ROOM</h3>
+                    <div class="meta-row"><label>Room name</label><span class="val-accent">playground-hyz-8kz</span></div>
+                    <div class="meta-row"><label>Status</label><span class="val-connected">Connected</span></div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>AGENT</h3>
+                    <div class="meta-row"><label>Agent name</label><span>-</span></div>
+                    <div class="meta-row"><label>Identity</label><span class="val-accent">agent-hL2EqQWMMiSk</span></div>
+                    <div class="meta-row"><label>Attributes</label><span>-</span></div>
+                    <div class="meta-row"><label>Metadata</label><span>-</span></div>
+                    <span class="section-hint">The core agent state and run metadata.</span>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>USER</h3>
+                    <div class="meta-row"><label>Name</label><span>-</span></div>
+                    <div class="meta-row"><label>Identity</label><span class="val-accent">Realty-725</span></div>
+                    <div class="meta-row"><label>Attributes</label><span>-</span></div>
+                    <div class="meta-row"><label>Metadata</label><span>-</span></div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="margin-bottom:0;">SCREEN</h3>
+                        <i class="bi bi-display" style="color:#444; font-size:0.8rem;"></i>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin-bottom:0;">LOGS</h3>
+                        <i class="bi bi-filter" style="color:#444; font-size:0.8rem;"></i>
+                    </div>
+                    <span class="section-hint">Press the button above to view your script.</span>
+                </div>
+
+                <div class="sidebar-section">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3>CAMERA</h3>
+                        <div style="display:flex; gap:10px;">
+                            <i class="bi bi-camera-video" style="color:#444; font-size:0.8rem;"></i>
+                            <i class="bi bi-chevron-down" style="color:#444; font-size:0.8rem;"></i>
+                        </div>
+                    </div>
+                    <div class="camera-preview">
+                        <i class="bi bi-camera-video"></i>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- LEGACY COMPATIBILITY -->
+    <div style="display:none;">
+        <span id="thinking-status"></span>
+        <div id="Start"></div>
+        <div id="Oval"></div>
+        <div id="SiriWave"></div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="/eel.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

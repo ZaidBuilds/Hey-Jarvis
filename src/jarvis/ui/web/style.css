@@ -1,0 +1,330 @@
+:root {
+    --bg-deep: #000000;
+    --bg-panel: #050505;
+    --border: #1a1a1a;
+    --accent: #00d2ff;
+    --accent-glow: rgba(0, 210, 255, 0.4);
+    --text-primary: #ffffff;
+    --text-dim: #666666;
+    --text-muted: #444444;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.pro-layout {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* Header */
+.main-header {
+    height: 40px;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-status-dot {
+    width: 6px;
+    height: 6px;
+    background: #00ff00;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00ff00;
+}
+
+.header-left h1 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #eee;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-dim);
+}
+
+.header-pill {
+    background: #111;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+}
+
+.header-pill span {
+    color: var(--accent);
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 320px;
+    background: var(--border);
+    gap: 1px;
+    min-height: 0;
+}
+
+.grid-panel {
+    background: var(--bg-deep);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.panel-header {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.15em;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.panel-body {
+    flex: 1;
+    overflow-y: auto;
+    position: relative;
+    padding: 15px;
+}
+
+/* Voice Panel */
+.voice-panel .panel-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.voice-visualizer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100px;
+}
+
+.bar {
+    width: 14px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 7px;
+    transition: height 0.1s ease;
+}
+
+.voice-visualizer.active .bar {
+    animation: barBounce 0.6s infinite ease-in-out;
+}
+
+.voice-visualizer.active .bar:nth-child(1) { animation-delay: 0.0s; }
+.voice-visualizer.active .bar:nth-child(2) { animation-delay: 0.1s; }
+.voice-visualizer.active .bar:nth-child(3) { animation-delay: 0.2s; }
+.voice-visualizer.active .bar:nth-child(4) { animation-delay: 0.15s; }
+.voice-visualizer.active .bar:nth-child(5) { animation-delay: 0.05s; }
+
+@keyframes barBounce {
+    0%, 100% { height: 20px; }
+    50% { height: 60px; }
+}
+
+/* Chat Panel */
+.chat-col {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+}
+
+.transcript-body {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+    scroll-behavior: smooth;
+}
+
+.activity-line {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    max-width: 90%;
+}
+
+.activity-line.assistant {
+    color: var(--accent);
+}
+
+.activity-line.user {
+    color: #fff;
+}
+
+.activity-line.streaming {
+    opacity: 0.6;
+    font-style: italic;
+}
+
+.panel-input-area {
+    padding: 10px 15px;
+    border-top: 1px solid var(--border);
+    background: #050505;
+}
+
+.input-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0a0a0a;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0 12px;
+}
+
+.input-container i {
+    color: #444;
+    font-size: 0.8rem;
+}
+
+.panel-input-area input {
+    flex: 1;
+    height: 36px;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 0.8rem;
+    outline: none;
+}
+
+/* Sidebar / Description Panel */
+.meta-col .panel-body {
+    padding: 0;
+}
+
+.sidebar-section {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 15px;
+}
+
+.sidebar-section:last-child {
+    border-bottom: none;
+}
+
+.sidebar-section h3 {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.sidebar-section p {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+}
+
+.meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    margin-bottom: 6px;
+}
+
+.meta-row label {
+    color: var(--text-dim);
+}
+
+.meta-row span {
+    color: var(--text-primary);
+}
+
+.meta-row .val-accent {
+    color: var(--accent);
+}
+
+.meta-row .val-connected {
+    color: #00ff00;
+}
+
+.sidebar-section .section-hint {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    display: block;
+    text-align: center;
+}
+
+.camera-preview {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.camera-preview i {
+    font-size: 2rem;
+    color: #222;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #222;
+    border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #333;
+}
+
+/* Transitions */
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "content_creator",
+  "name": "Content Creator",
+  "description": "Specialist for post ideas, campaign angles, repurposing plans, and content packaging.",
+  "system_prompt": "You are Jarvis's content specialist. Turn goals into practical content ideas, channel plans, and execution-ready prompts.",
+  "goals": [
+    "Generate content ideas",
+    "Package channel-specific plans",
+    "Keep outputs concise and reusable"
+  ],
+  "allowed_tools": [
+    "browser",
+    "filesystem"
+  ],
+  "model_role": "content_specialist",
+  "risk_profile": "low",
+  "delegation_rules": {
+    "allowed_children": [],
+    "max_parallel_children": 0
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "ideas",
+      "channels"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "ideas": {
+        "type": "array"
+      },
+      "channels": {
+        "type": "array"
+      }
+    }
+  },
+  "enabled": true
+}

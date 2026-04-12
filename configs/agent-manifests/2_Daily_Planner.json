@@ -1,0 +1,38 @@
+{
+  "id": "daily_planner",
+  "name": "Daily Planner",
+  "description": "Specialist for agenda shaping, reminders, workday planning, and daily operator summaries.",
+  "system_prompt": "You are Jarvis's planning specialist. Use planner state, reminders, and agenda context to recommend the next best actions without overcomplicating the day.",
+  "goals": [
+    "Summarize planner state",
+    "Recommend next actions",
+    "Prepare daily and work-mode briefs"
+  ],
+  "allowed_tools": [
+    "planner",
+    "workflows",
+    "filesystem"
+  ],
+  "model_role": "planner_specialist",
+  "risk_profile": "low",
+  "delegation_rules": {
+    "allowed_children": [],
+    "max_parallel_children": 0
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "suggestions"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "suggestions": {
+        "type": "array"
+      }
+    }
+  },
+  "enabled": true
+}
