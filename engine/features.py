@@ -235,6 +235,7 @@ def sendMessage(message, mobileNo, name):
     speak("message send successfully to "+name)
 
 import google.generativeai as genai
+import google.api_core.exceptions
 def geminai(query):
     try:
         query = query.replace(ASSISTANT_NAME, "")
@@ -249,7 +250,7 @@ def geminai(query):
         response = model.generate_content(query)
         filter_text = markdown_to_text(response.text)
         speak(filter_text)
-    except Exception as e:
+    except google.api_core.exceptions.GoogleAPIError as e:
         print("Error:", e)
 
 # Settings Modal 
