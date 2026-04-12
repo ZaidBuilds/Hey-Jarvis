@@ -9,6 +9,8 @@ import time
 import webbrowser
 from playsound import playsound
 import eel
+import google.api_core.exceptions as google_exceptions
+import google.generativeai as genai
 try:
     import pyaudio
 except ImportError:
@@ -234,23 +236,24 @@ def sendMessage(message, mobileNo, name):
     tapEvents(957, 1397)
     speak("message send successfully to "+name)
 
-import google.generativeai as genai
 def geminai(query):
+    query = query.replace(ASSISTANT_NAME, "")
+    query = query.replace("search", "")
+    # Set your API key
+    genai.configure(api_key=LLM_KEY)
+
+    # Select a model
+    model = genai.GenerativeModel("gemini-2.5-flash")
+
+    # Generate a response
     try:
-        query = query.replace(ASSISTANT_NAME, "")
-        query = query.replace("search", "")
-        # Set your API key
-        genai.configure(api_key=LLM_KEY)
-
-        # Select a model
-        model = genai.GenerativeModel("gemini-2.5-flash")
-
-        # Generate a response
         response = model.generate_content(query)
-        filter_text = markdown_to_text(response.text)
-        speak(filter_text)
-    except Exception as e:
-        print("Error:", e)
+    except google_exceptions.GoogleAPIError as e:
+        print("Google API Error:", e)
+        return
+
+    filter_text = markdown_to_text(response.text)
+    speak(filter_text)
 
 # Settings Modal 
 
