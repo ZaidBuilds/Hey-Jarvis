@@ -386,8 +386,10 @@ def _respond_ollama(query):
             speak("No backup AI is configured. Please start Ollama.")
 
 
+_gemma_client_instance = None
 def _respond_gemma4_cloud(query):
     """Use Google Gemma 4 via Google AI Studio (free tier)."""
+    global _gemma_client_instance
     try:
         from google import genai
 
@@ -396,7 +398,10 @@ def _respond_gemma4_cloud(query):
             speak("No Google AI API key configured.")
             return
 
-        client = genai.Client(api_key=api_key)
+        if _gemma_client_instance is None:
+            _gemma_client_instance = genai.Client(api_key=api_key)
+
+        client = _gemma_client_instance
         print(f"🤖 Asking Gemma 4 Cloud ({GEMMA4_CLOUD_MODEL})...")
 
         # Build context from memory
@@ -420,8 +425,10 @@ def _respond_gemma4_cloud(query):
         _respond_ollama(query)
 
 
+_gemini_model_instance = None
 def _respond_gemini(query):
     """Use Google Gemini API (legacy) — also uses conversation memory."""
+    global _gemini_model_instance
     try:
         import google.generativeai as genai
 
@@ -430,8 +437,11 @@ def _respond_gemini(query):
             speak("No Gemini API key configured.")
             return
 
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-2.0-flash")
+        if _gemini_model_instance is None:
+            genai.configure(api_key=api_key)
+            _gemini_model_instance = genai.GenerativeModel("gemini-2.0-flash")
+
+        model = _gemini_model_instance
 
         print("🤖 Asking Gemini...")
 
