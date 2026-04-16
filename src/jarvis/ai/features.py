@@ -279,8 +279,11 @@ def whatsApp(mobile_no, message, flag, name):
 
     pyautogui.hotkey('ctrl', 'f')
 
-    for i in range(1, target_tab):
-        pyautogui.hotkey('tab')
+    # Performance: Replaced slow Python loop of hotkey('tab') calls with a single
+    # optimized pyautogui.press() call specifying the 'presses' parameter.
+    # This minimizes the overhead of Python function calls and cumulative pyautogui.PAUSE delays.
+    if target_tab > 1:
+        pyautogui.press('tab', presses=target_tab - 1)
 
     pyautogui.hotkey('enter')
     speak(jarvis_message)
