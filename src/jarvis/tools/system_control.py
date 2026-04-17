@@ -220,3 +220,19 @@ if __name__ == "__main__":
     print(current_date())
     print(battery_status())
     print(calculate('25 * 4 + 10'))
+
+def take_screenshot():
+    """Takes a screenshot and saves it to the local filesystem."""
+    try:
+        if pyautogui is None:
+            return "Cannot take screenshot: pyautogui is not installed."
+
+        timestamp = time.strftime("%Y%m%d-%H%M%S")
+        filename = f"screenshot_{timestamp}.png"
+        filepath = os.path.join(os.path.expanduser("~"), "Desktop", filename)
+
+        pyautogui.screenshot(filepath)
+        return f"Screenshot saved to {filepath}"
+    except Exception as e:
+        logger.error(f"Failed to take screenshot: {e}")
+        return "Failed to take screenshot."
