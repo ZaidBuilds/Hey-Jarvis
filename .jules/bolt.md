@@ -1,3 +1,6 @@
 ## 2025-03-01 - Avoid redundant pyttsx3 initialization
 **Learning:** Re-initializing `pyttsx3.init('sapi5')` inside the `speak()` function creates a severe performance bottleneck. Every call loads system drivers and creates COM objects, causing unnecessary latency before speech starts.
 **Action:** Use lazy initialization (memoization) for the TTS engine so it is instantiated only once and reused across all `speak()` calls.
+## 2026-04-18 - psutil.cpu_percent non-blocking mode learning
+**Learning:** Setting `psutil.cpu_percent(interval=None)` does not just remove the blocking wait; it fundamentally changes the function's semantics to calculate CPU usage since the *last call*. This means the first call always returns 0.0, and if called infrequently, it returns a long-term historical average instead of the instantaneous metric. This broke the intended behavior of fetching current live stats.
+**Action:** Do not use `interval=None` with `psutil.cpu_percent` in polling loops or UI stat generation unless the explicit goal is to measure the precise average across the exact duration between polls. For live, instantaneous "snapshot" polling, a small blocking interval (like `0.1`) is actually required by `psutil`'s design.
