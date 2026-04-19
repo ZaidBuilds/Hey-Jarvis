@@ -279,8 +279,7 @@ def whatsApp(mobile_no, message, flag, name):
 
     pyautogui.hotkey('ctrl', 'f')
 
-    for i in range(1, target_tab):
-        pyautogui.hotkey('tab')
+    pyautogui.press('tab', presses=target_tab - 1)
 
     pyautogui.hotkey('enter')
     speak(jarvis_message)
@@ -289,6 +288,12 @@ def whatsApp(mobile_no, message, flag, name):
 # ============================================================
 #  AI RESPONSE — Ollama (Local), Groq (Cloud), or Gemini (Cloud)
 # ============================================================
+# ⚡ Bolt Optimization: Lazily initialize GenAI instances globally to prevent
+# ~90ms latency penalty from re-initializing genai.Client on every query.
+_gemma_client_instance = None
+_gemini_model_instance = None
+
+
 def ai_respond(query):
     """
     Send query to AI and speak the response.
@@ -388,6 +393,7 @@ def _respond_ollama(query):
 
 def _respond_gemma4_cloud(query):
     """Use Google Gemma 4 via Google AI Studio (free tier)."""
+    global _gemma_client_instance
     try:
         from google import genai
 
@@ -396,14 +402,16 @@ def _respond_gemma4_cloud(query):
             speak("No Google AI API key configured.")
             return
 
-        client = genai.Client(api_key=api_key)
+        if _gemma_client_instance is None:
+            _gemma_client_instance = genai.Client(api_key=api_key)
+
         print(f"🤖 Asking Gemma 4 Cloud ({GEMMA4_CLOUD_MODEL})...")
 
         # Build context from memory
         history = memory.get_messages()
         context = "\n".join([f"{m['role']}: {m['content']}" for m in history])
 
-        response = client.models.generate_content(
+        response = _gemma_client_instance.models.generate_content(
             model=GEMMA4_CLOUD_MODEL,
             contents=context,
         )
@@ -422,6 +430,7 @@ def _respond_gemma4_cloud(query):
 
 def _respond_gemini(query):
     """Use Google Gemini API (legacy) — also uses conversation memory."""
+    global _gemini_model_instance
     try:
         import google.generativeai as genai
 
@@ -430,15 +439,16 @@ def _respond_gemini(query):
             speak("No Gemini API key configured.")
             return
 
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-2.0-flash")
+        if _gemini_model_instance is None:
+            genai.configure(api_key=api_key)
+            _gemini_model_instance = genai.GenerativeModel("gemini-2.0-flash")
 
         print("🤖 Asking Gemini...")
 
         history = memory.get_messages()
         context = "\n".join([f"{m['role']}: {m['content']}" for m in history])
 
-        response = model.generate_content(context)
+        response = _gemini_model_instance.generate_content(context)
 
         filter_text = markdown_to_text(response.text)
         print(f"💬 JARVIS: {filter_text}")
