@@ -170,12 +170,19 @@ def _classify_ollama(query):
         return None
 
 
+# Cache client to reuse HTTP connections and reduce initialization latency
+_gemma_client_instance = None
+
 def _classify_google_ai(query):
     """Classify intent using Google AI Studio (Gemma 4 cloud, free tier)."""
+    global _gemma_client_instance
     try:
         from google import genai
 
-        client = genai.Client(api_key=GOOGLE_AI_API_KEY)
+        if _gemma_client_instance is None:
+            _gemma_client_instance = genai.Client(api_key=GOOGLE_AI_API_KEY)
+
+        client = _gemma_client_instance
 
         from jarvis.config import GEMMA4_CLOUD_MODEL
 
