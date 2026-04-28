@@ -201,6 +201,27 @@ def get_task_run(task_id: int):
         conn.close()
 
 
+def get_task_runs(task_ids: list[int]):
+    if not task_ids:
+        return []
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" for _ in task_ids)
+        rows = conn.execute(
+            f"""
+            SELECT id, goal, source, status, assigned_agent, parent_task_id, client_id, client_host,
+                   compatibility_mode, summary, error, payload, result_payload,
+                   created_at, started_at, finished_at
+            FROM task_runs
+            WHERE id IN ({placeholders})
+            """,
+            tuple(task_ids),
+        ).fetchall()
+        return [_task_row_to_dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
 def list_task_runs(limit=10, status=None):
     conn = get_connection()
     try:
@@ -406,6 +427,31 @@ def list_task_artifacts(task_id: int, limit=50):
             (int(task_id), max(1, min(int(limit or 50), 200))),
         ).fetchall()
         return [_artifact_row_to_dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def get_task_artifacts_for_tasks(task_ids: list[int], limit_per_task: int = 8):
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" for _ in task_ids)
+        rows = conn.execute(
+            f"""
+            SELECT id, task_run_id, step_id, artifact_type, label, path, content_text, payload, created_at,
+                   ROW_NUMBER() OVER(PARTITION BY task_run_id ORDER BY id DESC) as rn
+            FROM task_artifacts
+            WHERE task_run_id IN ({placeholders})
+            """,
+            tuple(task_ids),
+        ).fetchall()
+
+        result = {task_id: [] for task_id in task_ids}
+        for row in rows:
+            if row["rn"] <= limit_per_task:
+                result[row["task_run_id"]].append(_artifact_row_to_dict(row))
+        return result
     finally:
         conn.close()
 
