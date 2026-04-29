@@ -509,6 +509,34 @@ def list_approval_requests(task_id=None, status=None, limit=20):
     finally:
         conn.close()
 
+def get_task_counts_for_tasks(task_ids: list[int]):
+    if not task_ids:
+        return {}, {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" for _ in task_ids)
+
+        artifact_query = f"""
+            SELECT task_run_id, COUNT(*) as count
+            FROM task_artifacts
+            WHERE task_run_id IN ({placeholders})
+            GROUP BY task_run_id
+        """
+        artifact_rows = conn.execute(artifact_query, task_ids).fetchall()
+        artifacts_map = {row["task_run_id"]: row["count"] for row in artifact_rows}
+
+        approval_query = f"""
+            SELECT task_run_id, COUNT(*) as count
+            FROM approval_requests
+            WHERE task_run_id IN ({placeholders})
+            GROUP BY task_run_id
+        """
+        approval_rows = conn.execute(approval_query, task_ids).fetchall()
+        approvals_map = {row["task_run_id"]: row["count"] for row in approval_rows}
+
+        return artifacts_map, approvals_map
+    finally:
+        conn.close()
 
 def get_task_snapshot(task_id: int):
     task = get_task_run(task_id)
