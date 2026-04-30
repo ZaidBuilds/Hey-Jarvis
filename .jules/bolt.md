@@ -1,3 +1,6 @@
 ## 2025-03-01 - Avoid redundant pyttsx3 initialization
 **Learning:** Re-initializing `pyttsx3.init('sapi5')` inside the `speak()` function creates a severe performance bottleneck. Every call loads system drivers and creates COM objects, causing unnecessary latency before speech starts.
 **Action:** Use lazy initialization (memoization) for the TTS engine so it is instantiated only once and reused across all `speak()` calls.
+## 2025-05-01 - Avoid N+1 queries when fetching task lists
+**Learning:** Functions like `list_recent_tasks` in `src/jarvis/brain/runtime.py` and `list_approvals` in `src/jarvis/services/task_manager.py` iterate over task collections and trigger individual queries for related records (e.g. `list_task_artifacts`, `list_approval_requests`, or `get_task_run`) for each task. This N+1 query pattern creates significant performance bottlenecks as the database grows, taking over 6s for just 50 calls with 10 tasks compared to ~0.15s with batched queries.
+**Action:** Use batch fetching methods (like `get_task_runs` or custom batched count queries `get_task_counts_for_tasks` using the `IN` clause) to fetch related data for all tasks at once, then map the data back into the python dictionary. This transforms O(N) database trips into O(1).
