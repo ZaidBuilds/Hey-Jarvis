@@ -48,6 +48,7 @@ _SPEECH_LOCK = threading.RLock()
 _ACTIVE_ALIAS = None
 _ACTIVE_GENERATION = 0
 _ACTIVE_ENGINE = None
+_PYTTSX3_ENGINE = None
 
 
 def get_tts_capabilities():
@@ -230,30 +231,50 @@ async def _edge_tts_speak(text, generation):
 #  OFFLINE FALLBACK
 # ─────────────────────────────────────────────
 def _pyttsx3_fallback(text, generation):
+    """
+    Offline TTS fallback using pyttsx3.
+    """
+    # Performance Optimization: Lazy initialization of pyttsx3 engine
+    # Re-initializing pyttsx3 inside `speak()` causes a severe performance bottleneck
+    # (loading drivers/COM objects). We instantiate it only once and reuse it.
+    # Note: Using pythoncom.CoInitialize() may be needed if called from multiple threads on Windows,
+    # but _SPEECH_LOCK ensures thread safety here.
+    global _PYTTSX3_ENGINE
     if pyttsx3 is None:
         print("❌ Fallback failed: pyttsx3 is not installed.")
         return
-    engine = None
+
     try:
-        engine = pyttsx3.init('sapi5')
+        # Import pythoncom specifically to ensure thread safety for COM objects on Windows
+        if sys.platform == "win32":
+            import pythoncom
+            pythoncom.CoInitialize()
+    except ImportError:
+        pass
+
+    try:
         with _SPEECH_LOCK:
+            if _PYTTSX3_ENGINE is None:
+                _PYTTSX3_ENGINE = pyttsx3.init('sapi5')
+                voices = _PYTTSX3_ENGINE.getProperty('voices')
+                if voices:
+                    _PYTTSX3_ENGINE.setProperty('voice', voices[0].id)
+                _PYTTSX3_ENGINE.setProperty('rate', 140) # slower fallback
+
             global _ACTIVE_ENGINE
             if generation != _ACTIVE_GENERATION:
                 return
-            _ACTIVE_ENGINE = engine
-        voices = engine.getProperty('voices')
-        engine.setProperty('voice', voices[0].id)
-        engine.setProperty('rate', 140) # slower fallback
+            _ACTIVE_ENGINE = _PYTTSX3_ENGINE
+
         # On Windows SAPI we can't easily change pitch through pyttsx3 without XML,
         # so this is just a standard offline voice fallback.
-        engine.say(text)
-        engine.runAndWait()
-        engine.stop()
+        _PYTTSX3_ENGINE.say(text)
+        _PYTTSX3_ENGINE.runAndWait()
     except Exception as e:
         print(f"❌ Fallback failed: {e}")
     finally:
         with _SPEECH_LOCK:
-            if _ACTIVE_ENGINE is engine:
+            if _ACTIVE_ENGINE is _PYTTSX3_ENGINE:
                 _ACTIVE_ENGINE = None
 
 if __name__ == "__main__":
