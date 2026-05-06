@@ -183,6 +183,65 @@ def update_task_run(task_id: int, **updates):
     return task
 
 
+
+def get_task_runs(task_ids: list[int]):
+    if not task_ids:
+        return []
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" for _ in task_ids)
+        rows = conn.execute(
+            f"""
+            SELECT id, goal, source, status, assigned_agent, parent_task_id,
+                   client_id, client_host, compatibility_mode, summary, error,
+                   payload, result_payload, created_at, started_at, finished_at
+            FROM task_runs
+            WHERE id IN ({placeholders})
+            """,
+            tuple(int(tid) for tid in task_ids),
+        ).fetchall()
+        return [_task_row_to_dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def get_task_counts_for_tasks(task_ids: list[int]):
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" for _ in task_ids)
+        counts = {int(tid): {"artifact_count": 0, "approval_count": 0} for tid in task_ids}
+
+        artifact_rows = conn.execute(
+            f"""
+            SELECT task_run_id, COUNT(*) as count
+            FROM task_artifacts
+            WHERE task_run_id IN ({placeholders})
+            GROUP BY task_run_id
+            """,
+            tuple(int(tid) for tid in task_ids),
+        ).fetchall()
+        for row in artifact_rows:
+            counts[int(row["task_run_id"])]["artifact_count"] = int(row["count"])
+
+        approval_rows = conn.execute(
+            f"""
+            SELECT task_run_id, COUNT(*) as count
+            FROM approval_requests
+            WHERE task_run_id IN ({placeholders})
+            GROUP BY task_run_id
+            """,
+            tuple(int(tid) for tid in task_ids),
+        ).fetchall()
+        for row in approval_rows:
+            counts[int(row["task_run_id"])]["approval_count"] = int(row["count"])
+
+        return counts
+    finally:
+        conn.close()
+
+
 def get_task_run(task_id: int):
     conn = get_connection()
     try:
