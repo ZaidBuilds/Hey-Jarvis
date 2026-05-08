@@ -719,13 +719,28 @@ def get_task_snapshot(task_id: int):
 
 
 def list_recent_tasks(limit=10, status=None):
+    from jarvis.brain.store import get_task_counts_for_tasks
     tasks = list_task_runs(limit=limit, status=status)
+    if not tasks:
+        return {
+            "summary": {
+                "total": 0,
+                "pending_approvals": get_pending_approval_count(),
+            },
+            "tasks": [],
+        }
+
+    task_ids = [t["id"] for t in tasks]
+    counts = get_task_counts_for_tasks(task_ids)
+
     enriched = []
     for task in tasks:
         task_copy = dict(task)
-        task_copy["artifact_count"] = len(_list_task_artifacts(task["id"], limit=20))
-        task_copy["approval_count"] = len(list_approval_requests(task_id=task["id"], limit=20))
+        task_counts = counts.get(task["id"], {"artifact_count": 0, "approval_count": 0})
+        task_copy["artifact_count"] = task_counts["artifact_count"]
+        task_copy["approval_count"] = task_counts["approval_count"]
         enriched.append(task_copy)
+
     return {
         "summary": {
             "total": len(enriched),
