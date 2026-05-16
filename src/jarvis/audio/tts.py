@@ -49,6 +49,8 @@ _ACTIVE_ALIAS = None
 _ACTIVE_GENERATION = 0
 _ACTIVE_ENGINE = None
 
+# Thread-local storage for pyttsx3 engine to prevent re-initialization bottleneck
+_thread_local = threading.local()
 
 def get_tts_capabilities():
     preferred = None
@@ -235,7 +237,11 @@ def _pyttsx3_fallback(text, generation):
         return
     engine = None
     try:
-        engine = pyttsx3.init('sapi5')
+        if not hasattr(_thread_local, 'pyttsx3_engine'):
+            _thread_local.pyttsx3_engine = pyttsx3.init('sapi5')
+
+        engine = _thread_local.pyttsx3_engine
+
         with _SPEECH_LOCK:
             global _ACTIVE_ENGINE
             if generation != _ACTIVE_GENERATION:
@@ -248,7 +254,7 @@ def _pyttsx3_fallback(text, generation):
         # so this is just a standard offline voice fallback.
         engine.say(text)
         engine.runAndWait()
-        engine.stop()
+        # engine.stop() is explicitly removed because it breaks the event loop of the reused engine instance
     except Exception as e:
         print(f"❌ Fallback failed: {e}")
     finally:
