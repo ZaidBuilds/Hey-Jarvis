@@ -49,6 +49,10 @@ _ACTIVE_ALIAS = None
 _ACTIVE_GENERATION = 0
 _ACTIVE_ENGINE = None
 
+# Thread-local storage for pyttsx3 engine to avoid costly re-initialization per call.
+# Windows COM objects (sapi5) are apartment-threaded and cannot be safely shared across threads.
+_thread_local = threading.local()
+
 
 def get_tts_capabilities():
     preferred = None
@@ -233,27 +237,37 @@ def _pyttsx3_fallback(text, generation):
     if pyttsx3 is None:
         print("❌ Fallback failed: pyttsx3 is not installed.")
         return
-    engine = None
+
     try:
-        engine = pyttsx3.init('sapi5')
+        if not hasattr(_thread_local, 'engine'):
+            # Initialize engine lazily and cache it thread-locally to avoid COM and system overhead
+            _thread_local.engine = pyttsx3.init('sapi5')
+            voices = _thread_local.engine.getProperty('voices')
+            if voices:
+                _thread_local.engine.setProperty('voice', voices[0].id)
+            _thread_local.engine.setProperty('rate', 140) # slower fallback
+
+        engine = _thread_local.engine
+
         with _SPEECH_LOCK:
             global _ACTIVE_ENGINE
             if generation != _ACTIVE_GENERATION:
                 return
             _ACTIVE_ENGINE = engine
-        voices = engine.getProperty('voices')
-        engine.setProperty('voice', voices[0].id)
-        engine.setProperty('rate', 140) # slower fallback
+
         # On Windows SAPI we can't easily change pitch through pyttsx3 without XML,
         # so this is just a standard offline voice fallback.
         engine.say(text)
         engine.runAndWait()
-        engine.stop()
+        # Do not call engine.stop() here as it terminates the event loop and prevents reuse.
     except Exception as e:
         print(f"❌ Fallback failed: {e}")
     finally:
         with _SPEECH_LOCK:
-            if _ACTIVE_ENGINE is engine:
+            # We don't want to reset _ACTIVE_ENGINE to None if it might have been changed
+            # by another thread, but since we're single-threaded per apartment, we just clear it
+            # if we were the active one.
+            if _ACTIVE_ENGINE is getattr(_thread_local, 'engine', None):
                 _ACTIVE_ENGINE = None
 
 if __name__ == "__main__":
