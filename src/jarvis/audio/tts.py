@@ -49,6 +49,7 @@ _ACTIVE_ALIAS = None
 _ACTIVE_GENERATION = 0
 _ACTIVE_ENGINE = None
 
+_local_tts_state = threading.local()
 
 def get_tts_capabilities():
     preferred = None
@@ -233,22 +234,28 @@ def _pyttsx3_fallback(text, generation):
     if pyttsx3 is None:
         print("❌ Fallback failed: pyttsx3 is not installed.")
         return
-    engine = None
+    engine = getattr(_local_tts_state, 'engine', None)
     try:
-        engine = pyttsx3.init('sapi5')
+        if engine is None:
+            # ⚡ Bolt: Lazy initialize pyttsx3 engine per-thread to avoid latency
+            # Re-initializing pyttsx3.init('sapi5') on every speak() call causes a
+            # significant bottleneck (~0.5-1s) by reloading system drivers and COM objects.
+            engine = pyttsx3.init('sapi5')
+            voices = engine.getProperty('voices')
+            engine.setProperty('voice', voices[0].id)
+            engine.setProperty('rate', 140) # slower fallback
+            _local_tts_state.engine = engine
+
         with _SPEECH_LOCK:
             global _ACTIVE_ENGINE
             if generation != _ACTIVE_GENERATION:
                 return
             _ACTIVE_ENGINE = engine
-        voices = engine.getProperty('voices')
-        engine.setProperty('voice', voices[0].id)
-        engine.setProperty('rate', 140) # slower fallback
-        # On Windows SAPI we can't easily change pitch through pyttsx3 without XML,
-        # so this is just a standard offline voice fallback.
+
         engine.say(text)
         engine.runAndWait()
-        engine.stop()
+        # ⚡ Bolt: Do not call engine.stop() here as it terminates the engine's event loop
+        # and prevents subsequent speech generation on the cached instance.
     except Exception as e:
         print(f"❌ Fallback failed: {e}")
     finally:
