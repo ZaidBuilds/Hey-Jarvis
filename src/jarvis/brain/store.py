@@ -392,6 +392,44 @@ def get_task_artifact(artifact_id: int):
         conn.close()
 
 
+def get_task_artifacts_counts(task_ids: list[int]) -> dict[int, int]:
+    """Batch fetch artifact counts for a list of task IDs to avoid N+1 queries."""
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ', '.join(['?'] * len(task_ids))
+        rows = conn.execute(
+            f"SELECT task_run_id, COUNT(*) FROM task_artifacts WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id",
+            task_ids
+        ).fetchall()
+        counts = {task_id: 0 for task_id in task_ids}
+        for task_id, count in rows:
+            counts[task_id] = count
+        return counts
+    finally:
+        conn.close()
+
+
+def get_task_approvals_counts(task_ids: list[int]) -> dict[int, int]:
+    """Batch fetch approval counts for a list of task IDs to avoid N+1 queries."""
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ', '.join(['?'] * len(task_ids))
+        rows = conn.execute(
+            f"SELECT task_run_id, COUNT(*) FROM approval_requests WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id",
+            task_ids
+        ).fetchall()
+        counts = {task_id: 0 for task_id in task_ids}
+        for task_id, count in rows:
+            counts[task_id] = count
+        return counts
+    finally:
+        conn.close()
+
+
 def list_task_artifacts(task_id: int, limit=50):
     conn = get_connection()
     try:
