@@ -59,10 +59,13 @@ _DANGEROUS_PATTERNS = [
     r"\breg\s+delete\b",
 ]
 
+# ⚡ Bolt: Pre-compile regex patterns as (raw, compiled) tuples to reduce runtime overhead
+_COMPILED_DANGEROUS_PATTERNS = [(p, re.compile(p, re.IGNORECASE)) for p in _DANGEROUS_PATTERNS]
+
 
 def _is_dangerous_command(cmd: str) -> bool:
     cmd_lower = cmd.lower().strip()
-    return any(re.search(p, cmd_lower) for p in _DANGEROUS_PATTERNS)
+    return any(compiled.search(cmd_lower) for _, compiled in _COMPILED_DANGEROUS_PATTERNS)
 
 
 # ═══════════════════════════════════════════════
