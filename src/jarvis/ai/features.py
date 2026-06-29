@@ -10,6 +10,10 @@ import webbrowser
 from jarvis.audio.tts import _play_audio
 from jarvis.utils.eel_compat import eel
 
+# Caches for Google AI clients to avoid ~70ms instantiation overhead per request
+_gemma_client_instance = None
+_gemini_model_instance = None
+
 try:
     import pyaudio
 except ImportError:
@@ -388,6 +392,7 @@ def _respond_ollama(query):
 
 def _respond_gemma4_cloud(query):
     """Use Google Gemma 4 via Google AI Studio (free tier)."""
+    global _gemma_client_instance
     try:
         from google import genai
 
@@ -396,14 +401,16 @@ def _respond_gemma4_cloud(query):
             speak("No Google AI API key configured.")
             return
 
-        client = genai.Client(api_key=api_key)
+        if _gemma_client_instance is None:
+            _gemma_client_instance = genai.Client(api_key=api_key)
+
         print(f"🤖 Asking Gemma 4 Cloud ({GEMMA4_CLOUD_MODEL})...")
 
         # Build context from memory
         history = memory.get_messages()
         context = "\n".join([f"{m['role']}: {m['content']}" for m in history])
 
-        response = client.models.generate_content(
+        response = _gemma_client_instance.models.generate_content(
             model=GEMMA4_CLOUD_MODEL,
             contents=context,
         )
@@ -422,6 +429,7 @@ def _respond_gemma4_cloud(query):
 
 def _respond_gemini(query):
     """Use Google Gemini API (legacy) — also uses conversation memory."""
+    global _gemini_model_instance
     try:
         import google.generativeai as genai
 
@@ -430,15 +438,16 @@ def _respond_gemini(query):
             speak("No Gemini API key configured.")
             return
 
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-2.0-flash")
+        if _gemini_model_instance is None:
+            genai.configure(api_key=api_key)
+            _gemini_model_instance = genai.GenerativeModel("gemini-2.0-flash")
 
         print("🤖 Asking Gemini...")
 
         history = memory.get_messages()
         context = "\n".join([f"{m['role']}: {m['content']}" for m in history])
 
-        response = model.generate_content(context)
+        response = _gemini_model_instance.generate_content(context)
 
         filter_text = markdown_to_text(response.text)
         print(f"💬 JARVIS: {filter_text}")

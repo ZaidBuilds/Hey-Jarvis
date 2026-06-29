@@ -45,6 +45,8 @@ from jarvis.brain import current_turn_is_interrupted, record_assistant_output
 from jarvis.services import ui_bridge
 from jarvis.ai.ollama_runtime import resolve_ollama_model
 
+# Cache for Google AI client to avoid ~70ms instantiation overhead per request
+_gemma_client_instance = None
 
 
 # ─────────────────────────────────────────────
@@ -202,6 +204,7 @@ def stream_gemma4_cloud_response(query):
 
     Falls back to non-streaming if the google-genai SDK isn't installed.
     """
+    global _gemma_client_instance
     if not GOOGLE_AI_API_KEY:
         return None
 
@@ -210,14 +213,15 @@ def stream_gemma4_cloud_response(query):
         import time
 
         start_time = time.time()
-        client = genai.Client(api_key=GOOGLE_AI_API_KEY)
+        if _gemma_client_instance is None:
+            _gemma_client_instance = genai.Client(api_key=GOOGLE_AI_API_KEY)
 
         print(f"🌊 Streaming response from Gemma 4 Cloud ({GEMMA4_CLOUD_MODEL})...")
 
         history = memory.get_messages()
         context = "\n".join([f"{m['role']}: {m['content']}" for m in history])
 
-        response = client.models.generate_content(
+        response = _gemma_client_instance.models.generate_content(
             model=GEMMA4_CLOUD_MODEL,
             contents=context,
         )
