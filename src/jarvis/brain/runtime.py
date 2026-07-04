@@ -31,6 +31,8 @@ from jarvis.brain.store import (
     update_task_run,
     update_task_step,
     get_pending_approval_count,
+    get_task_artifacts_counts,
+    get_task_approvals_counts,
 )
 from .manifests import get_agent_catalog
 from .capabilities import get_operator_capabilities
@@ -720,12 +722,31 @@ def get_task_snapshot(task_id: int):
 
 def list_recent_tasks(limit=10, status=None):
     tasks = list_task_runs(limit=limit, status=status)
+    if not tasks:
+        return {
+            "summary": {
+                "total": 0,
+                "pending_approvals": get_pending_approval_count(),
+            },
+            "tasks": [],
+        }
+
+    task_ids = [task["id"] for task in tasks]
+
+    # BOLT OPTIMIZATION:
+    # Replaced O(N) N+1 database queries with a single batch query for all task counts.
+    # This prevents the backend from executing 2 queries per task in the list,
+    # reducing total queries from (2N + 1) to just 3 queries.
+    artifacts_counts = get_task_artifacts_counts(task_ids)
+    approvals_counts = get_task_approvals_counts(task_ids)
+
     enriched = []
     for task in tasks:
         task_copy = dict(task)
-        task_copy["artifact_count"] = len(_list_task_artifacts(task["id"], limit=20))
-        task_copy["approval_count"] = len(list_approval_requests(task_id=task["id"], limit=20))
+        task_copy["artifact_count"] = artifacts_counts.get(task["id"], 0)
+        task_copy["approval_count"] = approvals_counts.get(task["id"], 0)
         enriched.append(task_copy)
+
     return {
         "summary": {
             "total": len(enriched),
