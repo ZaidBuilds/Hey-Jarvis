@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 # ─────────────────────────────────────────────
 #  DANGEROUS COMMAND BLOCKLIST
 # ─────────────────────────────────────────────
-_DANGEROUS_PATTERNS = [
+_DANGEROUS_PATTERNS = (
     r"\brm\s+-rf\b",
     r"\bformat\b",
     r"\bdel\s+/[sfq]\b",
@@ -57,12 +57,17 @@ _DANGEROUS_PATTERNS = [
     r"\bshutdown\b",
     r"\breboot\b",
     r"\breg\s+delete\b",
-]
+    r">\s*[/\\]?(?:dev|null)",
+)
+
+_COMPILED_DANGEROUS_PATTERNS = tuple(
+    (p, re.compile(p, re.IGNORECASE)) for p in _DANGEROUS_PATTERNS
+)
 
 
 def _is_dangerous_command(cmd: str) -> bool:
     cmd_lower = cmd.lower().strip()
-    return any(re.search(p, cmd_lower) for p in _DANGEROUS_PATTERNS)
+    return any(cp.search(cmd_lower) for _, cp in _COMPILED_DANGEROUS_PATTERNS)
 
 
 # ═══════════════════════════════════════════════
