@@ -42,6 +42,10 @@ _DANGEROUS_PATTERNS = (
     r">\s*[/\\]?(?:dev|null)",
 )
 
+_COMPILED_DANGEROUS_PATTERNS = [
+    (raw, re.compile(raw, re.IGNORECASE)) for raw in _DANGEROUS_PATTERNS
+]
+
 
 def _extract_command_text(params: dict[str, Any]) -> str:
     for key in ("command", "content", "old_text", "new_text", "value"):
@@ -55,9 +59,9 @@ def _dangerous_match(params: dict[str, Any]) -> str | None:
     haystack = _extract_command_text(params).lower()
     if not haystack:
         return None
-    for pattern in _DANGEROUS_PATTERNS:
-        if re.search(pattern, haystack, re.IGNORECASE):
-            return pattern
+    for raw, compiled in _COMPILED_DANGEROUS_PATTERNS:
+        if compiled.search(haystack):
+            return raw
     return None
 
 
