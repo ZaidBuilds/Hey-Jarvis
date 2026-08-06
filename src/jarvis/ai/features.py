@@ -613,7 +613,7 @@ def get_system_stats():
     try:
         import psutil
 
-        cpu   = int(psutil.cpu_percent(interval=0.1))
+        cpu   = int(psutil.cpu_percent(interval=None))
         ram   = int(psutil.virtual_memory().percent)
         disk  = int(psutil.disk_usage('/').percent)
 
