@@ -1,3 +1,3 @@
-## 2025-03-01 - Avoid redundant pyttsx3 initialization
-**Learning:** Re-initializing `pyttsx3.init('sapi5')` inside the `speak()` function creates a severe performance bottleneck. Every call loads system drivers and creates COM objects, causing unnecessary latency before speech starts.
-**Action:** Use lazy initialization (memoization) for the TTS engine so it is instantiated only once and reused across all `speak()` calls.
+## 2026-05-05 - Batching SQLite Tasks Eliminates N+1
+**Learning:** In the Jarvis architecture, retrieving recent tasks and their corresponding approval requests and artifacts creates severe N+1 database queries due to loops iterating through lists and firing single `SELECT` statements (via `get_task_run`) per item.
+**Action:** Always prefer fetching multiple items with `IN (...)` queries and map them back locally. Use standard Python dictionaries mapped by `task["id"]` to correlate relationships rather than executing queries inside loops within `src/jarvis/services/task_manager.py` and `src/jarvis/brain/runtime.py`.
