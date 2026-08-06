@@ -27,6 +27,7 @@ from jarvis.brain.store import (
     list_approval_requests,
     list_task_artifacts as _list_task_artifacts,
     list_task_runs,
+    get_task_counts_for_tasks,
     resolve_approval_request,
     update_task_run,
     update_task_step,
@@ -720,11 +721,16 @@ def get_task_snapshot(task_id: int):
 
 def list_recent_tasks(limit=10, status=None):
     tasks = list_task_runs(limit=limit, status=status)
+    task_ids = [task["id"] for task in tasks]
+    # ⚡ Bolt Optimization: Batch fetch artifact and approval counts to eliminate N+1 database queries.
+    counts = get_task_counts_for_tasks(task_ids)
+
     enriched = []
     for task in tasks:
         task_copy = dict(task)
-        task_copy["artifact_count"] = len(_list_task_artifacts(task["id"], limit=20))
-        task_copy["approval_count"] = len(list_approval_requests(task_id=task["id"], limit=20))
+        task_counts = counts.get(task["id"], {"artifact_count": 0, "approval_count": 0})
+        task_copy["artifact_count"] = task_counts["artifact_count"]
+        task_copy["approval_count"] = task_counts["approval_count"]
         enriched.append(task_copy)
     return {
         "summary": {
