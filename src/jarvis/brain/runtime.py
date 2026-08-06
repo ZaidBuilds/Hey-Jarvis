@@ -31,6 +31,7 @@ from jarvis.brain.store import (
     update_task_run,
     update_task_step,
     get_pending_approval_count,
+    get_task_counts_for_tasks,
 )
 from .manifests import get_agent_catalog
 from .capabilities import get_operator_capabilities
@@ -721,10 +722,13 @@ def get_task_snapshot(task_id: int):
 def list_recent_tasks(limit=10, status=None):
     tasks = list_task_runs(limit=limit, status=status)
     enriched = []
+    task_ids = [t["id"] for t in tasks]
+    artifacts_map, approvals_map = get_task_counts_for_tasks(task_ids)
+
     for task in tasks:
         task_copy = dict(task)
-        task_copy["artifact_count"] = len(_list_task_artifacts(task["id"], limit=20))
-        task_copy["approval_count"] = len(list_approval_requests(task_id=task["id"], limit=20))
+        task_copy["artifact_count"] = artifacts_map.get(task["id"], 0)
+        task_copy["approval_count"] = approvals_map.get(task["id"], 0)
         enriched.append(task_copy)
     return {
         "summary": {
