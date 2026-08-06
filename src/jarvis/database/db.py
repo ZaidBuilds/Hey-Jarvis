@@ -40,6 +40,10 @@ cursor.execute("""
     )
 """)
 
+# Performance optimization: indices for fast lookups by name
+cursor.execute("CREATE INDEX IF NOT EXISTS idx_sys_command_name ON sys_command(name)")
+cursor.execute("CREATE INDEX IF NOT EXISTS idx_web_command_name ON web_command(name)")
+
 con.commit()
 print("✅ Database tables ready!")
 con.close()
