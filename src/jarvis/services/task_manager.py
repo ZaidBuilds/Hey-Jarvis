@@ -265,18 +265,34 @@ def get_task_output(task_id: Any) -> dict:
 
 
 def list_approvals(limit: int = 20, status: str | None = None, task_id: Any | None = None) -> dict:
+    from jarvis.brain.store import get_task_runs
     internal_id = parse_task_identifier(task_id) if task_id is not None else None
+    approvals_data = list_approval_requests(task_id=internal_id, status=status, limit=limit)
+    if not approvals_data:
+        return {
+            "summary": {
+                "total": 0,
+                "pending": 0,
+            },
+            "approvals": [],
+        }
+
+    task_run_ids = list({item["task_run_id"] for item in approvals_data if item.get("task_run_id")})
+    tasks = get_task_runs(task_run_ids) if task_run_ids else []
+    task_map = {t["id"]: t for t in tasks}
+
     approvals = []
-    for item in list_approval_requests(task_id=internal_id, status=status, limit=limit):
+    for item in approvals_data:
         approval = dict(item)
-        task = get_task_run(approval["task_run_id"]) or {"id": approval["task_run_id"], "payload": {"task_type": "agent"}}
+        task = task_map.get(approval["task_run_id"]) or {"id": approval["task_run_id"], "payload": {"task_type": "agent"}}
         approval["task_id"] = generate_public_task_id(_task_type(task), approval["task_run_id"])
         approval["step_id"] = approval.get("step_id")
         approvals.append(approval)
+
     return {
         "summary": {
             "total": len(approvals),
-            "pending": len([item for item in approvals if item.get("status") == "pending"]),
+            "pending": sum(1 for item in approvals if item.get("status") == "pending"),
         },
         "approvals": approvals,
     }
