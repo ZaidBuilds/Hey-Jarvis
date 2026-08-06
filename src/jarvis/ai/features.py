@@ -386,17 +386,24 @@ def _respond_ollama(query):
             speak("No backup AI is configured. Please start Ollama.")
 
 
+# Cache client to reuse HTTP connections and reduce initialization latency
+_gemma_client_instance = None
+
 def _respond_gemma4_cloud(query):
     """Use Google Gemma 4 via Google AI Studio (free tier)."""
+    global _gemma_client_instance
     try:
         from google import genai
 
-        api_key = GOOGLE_AI_API_KEY
-        if not api_key:
-            speak("No Google AI API key configured.")
-            return
+        if _gemma_client_instance is None:
+            api_key = GOOGLE_AI_API_KEY
+            if not api_key:
+                speak("No Google AI API key configured.")
+                return
 
-        client = genai.Client(api_key=api_key)
+            _gemma_client_instance = genai.Client(api_key=api_key)
+
+        client = _gemma_client_instance
         print(f"🤖 Asking Gemma 4 Cloud ({GEMMA4_CLOUD_MODEL})...")
 
         # Build context from memory
@@ -420,18 +427,25 @@ def _respond_gemma4_cloud(query):
         _respond_ollama(query)
 
 
+# Cache model instance to avoid re-initialization cost per invocation
+_gemini_model_instance = None
+
 def _respond_gemini(query):
     """Use Google Gemini API (legacy) — also uses conversation memory."""
+    global _gemini_model_instance
     try:
         import google.generativeai as genai
 
-        api_key = GEMINI_API_KEY or LLM_KEY
-        if not api_key:
-            speak("No Gemini API key configured.")
-            return
+        if _gemini_model_instance is None:
+            api_key = GEMINI_API_KEY or LLM_KEY
+            if not api_key:
+                speak("No Gemini API key configured.")
+                return
 
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-2.0-flash")
+            genai.configure(api_key=api_key)
+            _gemini_model_instance = genai.GenerativeModel("gemini-2.0-flash")
+
+        model = _gemini_model_instance
 
         print("🤖 Asking Gemini...")
 

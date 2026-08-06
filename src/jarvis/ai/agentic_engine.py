@@ -101,12 +101,19 @@ def _think_ollama(prompt: str, max_tokens: int = 500) -> str | None:
     return None
 
 
+# Cache client to reuse HTTP connections and reduce initialization latency
+_gemma_client_instance = None
+
 def _think_google_ai(prompt: str, max_tokens: int = 500) -> str | None:
     """Think using Gemma 4 via Google AI Studio (free tier)."""
+    global _gemma_client_instance
     try:
         from google import genai
 
-        client = genai.Client(api_key=GOOGLE_AI_API_KEY)
+        if _gemma_client_instance is None:
+            _gemma_client_instance = genai.Client(api_key=GOOGLE_AI_API_KEY)
+
+        client = _gemma_client_instance
 
         response = client.models.generate_content(
             model=GEMMA4_CLOUD_MODEL,
