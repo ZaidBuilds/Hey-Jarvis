@@ -44,6 +44,7 @@ VOLUME = os.getenv("JARVIS_TTS_VOLUME", "+0%").strip() or "+0%"
 TEMP_DIR = os.path.join(tempfile.gettempdir(), "jarvis_tts")
 os.makedirs(TEMP_DIR, exist_ok=True)
 
+_tls = threading.local()
 _SPEECH_LOCK = threading.RLock()
 _ACTIVE_ALIAS = None
 _ACTIVE_GENERATION = 0
@@ -235,20 +236,25 @@ def _pyttsx3_fallback(text, generation):
         return
     engine = None
     try:
-        engine = pyttsx3.init('sapi5')
+        if not hasattr(_tls, 'engine'):
+            _tls.engine = pyttsx3.init('sapi5')
+            voices = _tls.engine.getProperty('voices')
+            _tls.engine.setProperty('voice', voices[0].id)
+            _tls.engine.setProperty('rate', 140) # slower fallback
+
+        engine = _tls.engine
+
         with _SPEECH_LOCK:
             global _ACTIVE_ENGINE
             if generation != _ACTIVE_GENERATION:
                 return
             _ACTIVE_ENGINE = engine
-        voices = engine.getProperty('voices')
-        engine.setProperty('voice', voices[0].id)
-        engine.setProperty('rate', 140) # slower fallback
+
         # On Windows SAPI we can't easily change pitch through pyttsx3 without XML,
         # so this is just a standard offline voice fallback.
         engine.say(text)
         engine.runAndWait()
-        engine.stop()
+        # Do not call engine.stop() here as it breaks reuse
     except Exception as e:
         print(f"❌ Fallback failed: {e}")
     finally:
