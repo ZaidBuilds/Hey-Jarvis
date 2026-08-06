@@ -31,6 +31,8 @@ import re
 from jarvis.config import OLLAMA_URL, GOOGLE_AI_API_KEY, AI_MODEL
 from jarvis.ai.ollama_runtime import resolve_ollama_model
 
+# Cache for Google AI client to avoid ~70ms instantiation overhead per request
+_gemma_client_instance = None
 
 # ═══════════════════════════════════════════════
 #  THE INTENT SYSTEM PROMPT
@@ -172,14 +174,16 @@ def _classify_ollama(query):
 
 def _classify_google_ai(query):
     """Classify intent using Google AI Studio (Gemma 4 cloud, free tier)."""
+    global _gemma_client_instance
     try:
         from google import genai
 
-        client = genai.Client(api_key=GOOGLE_AI_API_KEY)
+        if _gemma_client_instance is None:
+            _gemma_client_instance = genai.Client(api_key=GOOGLE_AI_API_KEY)
 
         from jarvis.config import GEMMA4_CLOUD_MODEL
 
-        response = client.models.generate_content(
+        response = _gemma_client_instance.models.generate_content(
             model=GEMMA4_CLOUD_MODEL,
             contents=f"{INTENT_PROMPT}\n\nUser command: {query}",
         )
