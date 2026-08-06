@@ -41,6 +41,8 @@ _DANGEROUS_PATTERNS = (
     r"\breg\s+delete\b",
     r">\s*[/\\]?(?:dev|null)",
 )
+# Pre-compile patterns to optimize performance
+_COMPILED_DANGEROUS_PATTERNS = [re.compile(p, re.IGNORECASE) for p in _DANGEROUS_PATTERNS]
 
 
 def _extract_command_text(params: dict[str, Any]) -> str:
@@ -55,8 +57,8 @@ def _dangerous_match(params: dict[str, Any]) -> str | None:
     haystack = _extract_command_text(params).lower()
     if not haystack:
         return None
-    for pattern in _DANGEROUS_PATTERNS:
-        if re.search(pattern, haystack, re.IGNORECASE):
+    for pattern, compiled_pattern in zip(_DANGEROUS_PATTERNS, _COMPILED_DANGEROUS_PATTERNS):
+        if compiled_pattern.search(haystack):
             return pattern
     return None
 
