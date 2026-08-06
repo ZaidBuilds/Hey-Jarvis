@@ -721,11 +721,34 @@ def get_task_snapshot(task_id: int):
 def list_recent_tasks(limit=10, status=None):
     tasks = list_task_runs(limit=limit, status=status)
     enriched = []
+
+    # We still need the lengths here for the summary logic but it's creating another N+1
+    # However we can optimize this similarly if we import the batch functions
+    # Let's fix this N+1 issue as well.
+    from jarvis.brain.store import get_artifacts_for_tasks
+    task_ids = [t["id"] for t in tasks]
+
+    # Batch fetch artifacts
+    artifacts_map = {}
+    if task_ids:
+        artifacts = get_artifacts_for_tasks(task_ids)
+        for a in artifacts:
+            artifacts_map.setdefault(a["task_run_id"], []).append(a)
+
+    # Batch fetch approvals
+    from jarvis.brain.store import get_approvals_for_tasks
+    approvals_map = {}
+    if task_ids:
+        approvals = get_approvals_for_tasks(task_ids)
+        for a in approvals:
+            approvals_map.setdefault(a["task_run_id"], []).append(a)
+
     for task in tasks:
         task_copy = dict(task)
-        task_copy["artifact_count"] = len(_list_task_artifacts(task["id"], limit=20))
-        task_copy["approval_count"] = len(list_approval_requests(task_id=task["id"], limit=20))
+        task_copy["artifact_count"] = len(artifacts_map.get(task["id"], [])[:20])
+        task_copy["approval_count"] = len(approvals_map.get(task["id"], [])[:20])
         enriched.append(task_copy)
+
     return {
         "summary": {
             "total": len(enriched),

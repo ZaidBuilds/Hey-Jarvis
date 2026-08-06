@@ -201,6 +201,44 @@ def get_task_run(task_id: int):
         conn.close()
 
 
+def get_task_runs(task_ids: list[int]):
+    if not task_ids:
+        return []
+    conn = get_connection()
+    try:
+        placeholders = ', '.join(['?'] * len(task_ids))
+        query = f"""
+            SELECT id, goal, source, status, assigned_agent, parent_task_id, client_id, client_host,
+                   compatibility_mode, summary, error, payload, result_payload,
+                   created_at, started_at, finished_at
+            FROM task_runs
+            WHERE id IN ({placeholders})
+        """
+        rows = conn.execute(query, tuple(task_ids)).fetchall()
+        return [_task_row_to_dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+
+def get_task_runs(task_ids: list[int]):
+    if not task_ids:
+        return []
+    conn = get_connection()
+    try:
+        placeholders = ', '.join(['?'] * len(task_ids))
+        query = f"""
+            SELECT id, goal, source, status, assigned_agent, parent_task_id, client_id, client_host,
+                   compatibility_mode, summary, error, payload, result_payload,
+                   created_at, started_at, finished_at
+            FROM task_runs
+            WHERE id IN ({placeholders})
+        """
+        rows = conn.execute(query, tuple(task_ids)).fetchall()
+        return [_task_row_to_dict(row) for row in rows]
+    finally:
+        conn.close()
+
 def list_task_runs(limit=10, status=None):
     conn = get_connection()
     try:
@@ -410,6 +448,42 @@ def list_task_artifacts(task_id: int, limit=50):
         conn.close()
 
 
+def get_artifacts_for_tasks(task_ids: list[int]):
+    if not task_ids:
+        return []
+    conn = get_connection()
+    try:
+        placeholders = ', '.join(['?'] * len(task_ids))
+        query = f"""
+            SELECT id, task_run_id, step_id, artifact_type, label, path, content_text, payload, created_at
+            FROM task_artifacts
+            WHERE task_run_id IN ({placeholders})
+            ORDER BY id DESC
+        """
+        rows = conn.execute(query, tuple(task_ids)).fetchall()
+        return [_artifact_row_to_dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+
+def get_artifacts_for_tasks(task_ids: list[int]):
+    if not task_ids:
+        return []
+    conn = get_connection()
+    try:
+        placeholders = ', '.join(['?'] * len(task_ids))
+        query = f"""
+            SELECT id, task_run_id, step_id, artifact_type, label, path, content_text, payload, created_at
+            FROM task_artifacts
+            WHERE task_run_id IN ({placeholders})
+            ORDER BY id DESC
+        """
+        rows = conn.execute(query, tuple(task_ids)).fetchall()
+        return [_artifact_row_to_dict(row) for row in rows]
+    finally:
+        conn.close()
+
 def create_approval_request(task_run_id: int, step_id: int, approval_type: str, action_name: str, reason: str, requested_payload=None, requested_by="central_operator"):
     conn = get_connection()
     try:
@@ -483,6 +557,23 @@ def get_approval_request(approval_id: int):
     finally:
         conn.close()
 
+
+
+def get_approvals_for_tasks(task_ids: list[int]):
+    if not task_ids:
+        return []
+    conn = get_connection()
+    try:
+        placeholders = ', '.join(['?'] * len(task_ids))
+        query = f"""
+            SELECT id, task_run_id, status
+            FROM approval_requests
+            WHERE task_run_id IN ({placeholders})
+        """
+        rows = conn.execute(query, tuple(task_ids)).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
 
 def list_approval_requests(task_id=None, status=None, limit=20):
     conn = get_connection()
