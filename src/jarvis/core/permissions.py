@@ -34,12 +34,21 @@ class PermissionDecision:
 
 _DANGEROUS_PATTERNS = (
     r"\brm\s+-rf\b",
-    r"\bdel\s+/[sfq]\b",
     r"\bformat\b",
+    r"\bdel\s+/[sfq]\b",
+    r"\brd\s+/s\b",
+    r"\brmdir\s+/s\b",
+    r"\bmkfs\b",
+    r"\bdd\s+if=\b",
+    r"\b:(){",
     r"\bshutdown\b",
     r"\breboot\b",
     r"\breg\s+delete\b",
     r">\s*[/\\]?(?:dev|null)",
+)
+
+_COMPILED_DANGEROUS_PATTERNS = tuple(
+    (p, re.compile(p, re.IGNORECASE)) for p in _DANGEROUS_PATTERNS
 )
 
 
@@ -55,9 +64,9 @@ def _dangerous_match(params: dict[str, Any]) -> str | None:
     haystack = _extract_command_text(params).lower()
     if not haystack:
         return None
-    for pattern in _DANGEROUS_PATTERNS:
-        if re.search(pattern, haystack, re.IGNORECASE):
-            return pattern
+    for raw_pattern, compiled_pattern in _COMPILED_DANGEROUS_PATTERNS:
+        if compiled_pattern.search(haystack):
+            return raw_pattern
     return None
 
 
