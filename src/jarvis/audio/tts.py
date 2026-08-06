@@ -49,6 +49,7 @@ _ACTIVE_ALIAS = None
 _ACTIVE_GENERATION = 0
 _ACTIVE_ENGINE = None
 
+_thread_local = threading.local()
 
 def get_tts_capabilities():
     preferred = None
@@ -233,9 +234,16 @@ def _pyttsx3_fallback(text, generation):
     if pyttsx3 is None:
         print("❌ Fallback failed: pyttsx3 is not installed.")
         return
-    engine = None
     try:
-        engine = pyttsx3.init('sapi5')
+        if not hasattr(_thread_local, 'engine') or _thread_local.engine is None:
+            # ⚡ Bolt: Initialize pyttsx3 engine lazily per-thread
+            # Caching the pyttsx3 instance avoids a ~0.5s-1s initialization penalty
+            # per speak() call caused by redundant COM object loading on Windows.
+            # Must be per-thread due to Windows COM apartment threading constraints.
+            _thread_local.engine = pyttsx3.init('sapi5')
+
+        engine = _thread_local.engine
+
         with _SPEECH_LOCK:
             global _ACTIVE_ENGINE
             if generation != _ACTIVE_GENERATION:
@@ -248,12 +256,15 @@ def _pyttsx3_fallback(text, generation):
         # so this is just a standard offline voice fallback.
         engine.say(text)
         engine.runAndWait()
-        engine.stop()
+        # ⚡ Bolt: Do not call engine.stop() here as it terminates the engine's
+        # event loop, preventing subsequent speech generation on this cached instance.
     except Exception as e:
         print(f"❌ Fallback failed: {e}")
     finally:
         with _SPEECH_LOCK:
-            if _ACTIVE_ENGINE is engine:
+            # We don't nullify _ACTIVE_ENGINE if we want it to be interruptible,
+            # but since runAndWait is blocking, this happens after speech finishes.
+            if _ACTIVE_ENGINE is getattr(_thread_local, 'engine', None):
                 _ACTIVE_ENGINE = None
 
 if __name__ == "__main__":
