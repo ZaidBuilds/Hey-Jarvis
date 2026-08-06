@@ -229,31 +229,41 @@ async def _edge_tts_speak(text, generation):
 # ─────────────────────────────────────────────
 #  OFFLINE FALLBACK
 # ─────────────────────────────────────────────
+_thread_local = threading.local()
+
 def _pyttsx3_fallback(text, generation):
     if pyttsx3 is None:
         print("❌ Fallback failed: pyttsx3 is not installed.")
         return
-    engine = None
+
     try:
-        engine = pyttsx3.init('sapi5')
+        # Optimization: Lazy initialize pyttsx3 engine per-thread to avoid ~0.5s-1s penalty per call.
+        # Windows COM objects (sapi5) are apartment-threaded, so the engine must be cached per-thread.
+        if not hasattr(_thread_local, 'engine'):
+            engine = pyttsx3.init('sapi5')
+            voices = engine.getProperty('voices')
+            engine.setProperty('voice', voices[0].id)
+            engine.setProperty('rate', 140) # slower fallback
+            _thread_local.engine = engine
+
+        engine = _thread_local.engine
+
         with _SPEECH_LOCK:
             global _ACTIVE_ENGINE
             if generation != _ACTIVE_GENERATION:
                 return
             _ACTIVE_ENGINE = engine
-        voices = engine.getProperty('voices')
-        engine.setProperty('voice', voices[0].id)
-        engine.setProperty('rate', 140) # slower fallback
+
         # On Windows SAPI we can't easily change pitch through pyttsx3 without XML,
         # so this is just a standard offline voice fallback.
         engine.say(text)
         engine.runAndWait()
-        engine.stop()
+        # Optimization: Do not call engine.stop(), it terminates the event loop for the cached instance
     except Exception as e:
         print(f"❌ Fallback failed: {e}")
     finally:
         with _SPEECH_LOCK:
-            if _ACTIVE_ENGINE is engine:
+            if _ACTIVE_ENGINE is getattr(_thread_local, 'engine', None):
                 _ACTIVE_ENGINE = None
 
 if __name__ == "__main__":
