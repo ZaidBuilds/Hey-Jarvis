@@ -530,3 +530,28 @@ def get_pending_approval_count():
     finally:
         conn.close()
 
+
+def get_task_artifacts_counts(task_ids: list[int]) -> dict[int, int]:
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" * len(task_ids))
+        query = f"SELECT task_run_id, COUNT(*) as count FROM task_artifacts WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id"
+        rows = conn.execute(query, task_ids).fetchall()
+        return {row["task_run_id"]: int(row["count"]) for row in rows}
+    finally:
+        conn.close()
+
+
+def get_task_approvals_counts(task_ids: list[int]) -> dict[int, int]:
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" * len(task_ids))
+        query = f"SELECT task_run_id, COUNT(*) as count FROM approval_requests WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id"
+        rows = conn.execute(query, task_ids).fetchall()
+        return {row["task_run_id"]: int(row["count"]) for row in rows}
+    finally:
+        conn.close()
