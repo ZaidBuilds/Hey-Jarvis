@@ -201,6 +201,52 @@ def get_task_run(task_id: int):
         conn.close()
 
 
+
+def get_task_runs(task_ids: list[int]):
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" for _ in task_ids)
+        query = f"""
+            SELECT id, goal, source, status, assigned_agent, parent_task_id, client_id, client_host,
+                   compatibility_mode, summary, error, payload, result_payload,
+                   created_at, started_at, finished_at
+            FROM task_runs
+            WHERE id IN ({placeholders})
+        """
+        rows = conn.execute(query, task_ids).fetchall()
+        return {row["id"]: _task_row_to_dict(row) for row in rows}
+    finally:
+        conn.close()
+
+
+def get_task_counts_for_tasks(task_ids: list[int]):
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" for _ in task_ids)
+
+        artifact_query = f"SELECT task_run_id, COUNT(*) as count FROM task_artifacts WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id"
+        artifact_rows = conn.execute(artifact_query, task_ids).fetchall()
+        artifact_counts = {row["task_run_id"]: row["count"] for row in artifact_rows}
+
+        approval_query = f"SELECT task_run_id, COUNT(*) as count FROM approval_requests WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id"
+        approval_rows = conn.execute(approval_query, task_ids).fetchall()
+        approval_counts = {row["task_run_id"]: row["count"] for row in approval_rows}
+
+        result = {}
+        for task_id in task_ids:
+            result[task_id] = {
+                "artifact_count": artifact_counts.get(task_id, 0),
+                "approval_count": approval_counts.get(task_id, 0)
+            }
+        return result
+    finally:
+        conn.close()
+
+
 def list_task_runs(limit=10, status=None):
     conn = get_connection()
     try:

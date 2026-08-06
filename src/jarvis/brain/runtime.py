@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from jarvis.core import state as legacy_state
 from jarvis.brain.contracts import AssistantEvent, ToolInvocationResult, TurnContext, VoiceSession
 from jarvis.brain.store import (
+    get_task_counts_for_tasks,
     create_approval_request,
     create_task_artifact,
     create_task_run,
@@ -720,12 +721,26 @@ def get_task_snapshot(task_id: int):
 
 def list_recent_tasks(limit=10, status=None):
     tasks = list_task_runs(limit=limit, status=status)
+    if not tasks:
+        return {
+            "summary": {
+                "total": 0,
+                "pending_approvals": get_pending_approval_count(),
+            },
+            "tasks": [],
+        }
+
+    task_ids = [task["id"] for task in tasks]
+    counts = get_task_counts_for_tasks(task_ids)
+
     enriched = []
     for task in tasks:
         task_copy = dict(task)
-        task_copy["artifact_count"] = len(_list_task_artifacts(task["id"], limit=20))
-        task_copy["approval_count"] = len(list_approval_requests(task_id=task["id"], limit=20))
+        task_counts = counts.get(task["id"], {"artifact_count": 0, "approval_count": 0})
+        task_copy["artifact_count"] = task_counts["artifact_count"]
+        task_copy["approval_count"] = task_counts["approval_count"]
         enriched.append(task_copy)
+
     return {
         "summary": {
             "total": len(enriched),
