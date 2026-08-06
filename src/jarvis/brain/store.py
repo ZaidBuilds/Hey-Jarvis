@@ -510,6 +510,38 @@ def list_approval_requests(task_id=None, status=None, limit=20):
         conn.close()
 
 
+def get_task_artifacts_counts(task_ids: list[int]) -> dict[int, int]:
+    """Batch fetch artifact counts for a list of task IDs to avoid N+1 queries."""
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" * len(task_ids))
+        rows = conn.execute(
+            f"SELECT task_run_id, COUNT(*) AS count FROM task_artifacts WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id",
+            tuple(task_ids),
+        ).fetchall()
+        return {row["task_run_id"]: row["count"] for row in rows}
+    finally:
+        conn.close()
+
+
+def get_task_approvals_counts(task_ids: list[int]) -> dict[int, int]:
+    """Batch fetch pending approval counts for a list of task IDs to avoid N+1 queries."""
+    if not task_ids:
+        return {}
+    conn = get_connection()
+    try:
+        placeholders = ",".join("?" * len(task_ids))
+        rows = conn.execute(
+            f"SELECT task_run_id, COUNT(*) AS count FROM approval_requests WHERE task_run_id IN ({placeholders}) GROUP BY task_run_id",
+            tuple(task_ids),
+        ).fetchall()
+        return {row["task_run_id"]: row["count"] for row in rows}
+    finally:
+        conn.close()
+
+
 def get_task_snapshot(task_id: int):
     task = get_task_run(task_id)
     if task is None:
