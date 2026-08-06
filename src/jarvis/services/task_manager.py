@@ -15,6 +15,8 @@ from jarvis.brain.runtime import (
     submit_task as _submit_task,
 )
 from jarvis.brain.store import (
+    get_task_runs,
+    get_artifacts_for_tasks,
     create_approval_request,
     create_task_artifact,
     create_task_run,
@@ -222,9 +224,54 @@ def get_task(task_id: Any):
 
 def list_tasks(limit: int = 10, status: str | None = None):
     payload = _list_recent_tasks(limit=limit, status=status)
+    tasks = payload.get("tasks") or []
+
+    parent_ids = {t["parent_task_id"] for t in tasks if t.get("parent_task_id")}
+    task_ids = {t["id"] for t in tasks}
+
+    parent_tasks = get_task_runs(list(parent_ids)) if parent_ids else []
+    parent_map = {p["id"]: p for p in parent_tasks}
+
+    all_artifacts = get_artifacts_for_tasks(list(task_ids)) if task_ids else []
+    artifacts_map = {}
+    for a in all_artifacts:
+        artifacts_map.setdefault(a["task_run_id"], []).append(a)
+
+    def normalize_fast(task):
+        task_type = _task_type(task)
+        result_payload = task.get("result_payload") or {}
+
+        parent_task_id = None
+        if task.get("parent_task_id"):
+            parent = parent_map.get(task["parent_task_id"]) or {"payload": {"task_type": "agent"}}
+            parent_task_id = generate_public_task_id(_task_type(parent), task["parent_task_id"])
+
+        task_artifacts = artifacts_map.get(task["id"]) or []
+        artifact_refs = [
+            {"id": item.get("id"), "type": item.get("artifact_type"), "label": item.get("label"), "path": item.get("path")}
+            for item in task_artifacts[:8]
+        ]
+
+        return {
+            "task_id": generate_public_task_id(task_type, task["id"]),
+            "internal_id": task["id"],
+            "task_type": task_type,
+            "status": _normalize_status(task.get("status")),
+            "parent_task_id": parent_task_id,
+            "session_id": (task.get("payload") or {}).get("session_id") or result_payload.get("session_id"),
+            "description": task.get("goal") or "",
+            "summary": task.get("summary") or "",
+            "approval_state": result_payload.get("approval_status") or ("required" if task.get("status") == "awaiting_approval" else "not_required"),
+            "artifact_refs": artifact_refs,
+            "started_at": task.get("started_at"),
+            "finished_at": task.get("finished_at"),
+            "budget": (task.get("payload") or {}).get("budget") or {},
+            "result_payload": result_payload,
+        }
+
     return {
         "summary": payload["summary"],
-        "tasks": [_normalize_task(task) for task in payload.get("tasks") or []],
+        "tasks": [normalize_fast(task) for task in tasks],
     }
 
 
@@ -266,13 +313,20 @@ def get_task_output(task_id: Any) -> dict:
 
 def list_approvals(limit: int = 20, status: str | None = None, task_id: Any | None = None) -> dict:
     internal_id = parse_task_identifier(task_id) if task_id is not None else None
+    approvals_data = list_approval_requests(task_id=internal_id, status=status, limit=limit)
+
+    task_run_ids = {a["task_run_id"] for a in approvals_data}
+    tasks = get_task_runs(list(task_run_ids)) if task_run_ids else []
+    task_map = {t["id"]: t for t in tasks}
+
     approvals = []
-    for item in list_approval_requests(task_id=internal_id, status=status, limit=limit):
+    for item in approvals_data:
         approval = dict(item)
-        task = get_task_run(approval["task_run_id"]) or {"id": approval["task_run_id"], "payload": {"task_type": "agent"}}
+        task = task_map.get(approval["task_run_id"]) or {"id": approval["task_run_id"], "payload": {"task_type": "agent"}}
         approval["task_id"] = generate_public_task_id(_task_type(task), approval["task_run_id"])
         approval["step_id"] = approval.get("step_id")
         approvals.append(approval)
+
     return {
         "summary": {
             "total": len(approvals),
